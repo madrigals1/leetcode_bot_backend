@@ -3,6 +3,9 @@ url = "https://pypi.org/simple"
 verify_ssl = true
 name = "pypi"
 
+[scripts]
+lint = "bash -c 'isort . && black .'"
+
 [packages]
 djangorestframework = "*"
 markdown = "*"
