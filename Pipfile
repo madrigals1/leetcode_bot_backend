@@ -1,0 +1,19 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+djangorestframework = "*"
+markdown = "*"
+django-filter = "*"
+django = "*"
+python-dotenv = "*"
+psycopg2-binary = "*"
+
+[dev-packages]
+black = "22.1.0"
+isort = "5.10.1"
+
+[requires]
+python_version = "3.8"
