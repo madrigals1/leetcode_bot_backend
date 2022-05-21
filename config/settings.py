@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     # Apps
     "user",
     "channel",
+    "subscription",
 ]
 
 REST_FRAMEWORK = {
