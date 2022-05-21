@@ -4,10 +4,11 @@ from channel.serializers import (
     ChannelUserReadOnlySerializer,
     ChannelUserSerializer,
 )
+from meta.mixins import NestedRedirectAction
 from meta.views import CustomModelViewSet
 
 
-class ChannelViewSet(CustomModelViewSet):
+class ChannelViewSet(NestedRedirectAction("channel-users"), CustomModelViewSet):
     # /api/v1/channels/
     queryset = Channel.objects.all()
     serializer_class = ChannelSerializer
