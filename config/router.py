@@ -27,5 +27,5 @@ router.register(
 
 router.register(r"channels", channel_views.ChannelViewSet, basename="channel")
 router.register(
-    r"channel_users", channel_views.ChannelUserViewSet, basename="channeluser"
+    r"channel-users", channel_views.ChannelUserViewSet, basename="channeluser"
 )
