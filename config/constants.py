@@ -26,3 +26,6 @@ POSTGRES_PORT = os.getenv("POSTGRES_PORT")
 
 # Pagination
 PAGINATION_PAGE_SIZE = int(os.getenv("PAGINATION_PAGE_SIZE", "10"))
+
+# LeetCode
+LEETCODE_URL = os.getenv("LEETCODE_URL", "https://leetcode.com")
