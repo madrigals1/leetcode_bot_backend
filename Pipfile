@@ -13,6 +13,7 @@ django-filter = "*"
 django = "*"
 python-dotenv = "*"
 psycopg2-binary = "*"
+drf-nested-routers = "0.93.4"
 
 [dev-packages]
 black = "22.1.0"
