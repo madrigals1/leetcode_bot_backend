@@ -1,3 +1,8 @@
-from django.shortcuts import render
+from meta.views import CustomModelViewSet
+from user.models import User
+from user.serializers import UserSerializer
 
-# Create your views here.
+
+class UserViewSet(CustomModelViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
