@@ -15,3 +15,7 @@ class Subscription(BaseModel):
 
     def __str__(self):
         return f"Subscription - {self.id}"
+
+    class Meta:
+        ordering = BaseModel.Meta.ordering
+        unique_together = ["channel", "type"]

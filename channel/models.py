@@ -31,3 +31,7 @@ class ChannelUser(BaseModel):
 
     def __str__(self):
         return f"ChannelUser - {self.id}"
+
+    class Meta:
+        ordering = BaseModel.Meta.ordering
+        unique_together = ["channel", "user"]
