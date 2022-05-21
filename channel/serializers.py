@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from channel.models import Channel, ChannelUser
+from user.serializers import UserSerializer
 
 
 class ChannelSerializer(serializers.ModelSerializer):
@@ -28,3 +29,7 @@ class ChannelUserSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+class ChannelUserReadOnlySerializer(ChannelUserSerializer):
+    channel = ChannelSerializer()
+    user = UserSerializer()
