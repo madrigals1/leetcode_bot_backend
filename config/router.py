@@ -1,4 +1,4 @@
-from rest_framework import routers
+from rest_framework_nested import routers
 
 from channel import views as channel_views
 from subscription import views as subscription_views
@@ -28,4 +28,11 @@ router.register(
 router.register(r"channels", channel_views.ChannelViewSet, basename="channel")
 router.register(
     r"channel-users", channel_views.ChannelUserViewSet, basename="channeluser"
+)
+
+channel_router = routers.NestedDefaultRouter(router, r"channels", lookup="channel")
+channel_router.register(
+    r"channel-users",
+    channel_views.ChannelUserViewSet,
+    basename="channelchanneluser",
 )

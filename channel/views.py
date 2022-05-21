@@ -8,14 +8,20 @@ from meta.views import CustomModelViewSet
 
 
 class ChannelViewSet(CustomModelViewSet):
+    # /api/v1/channels/
     queryset = Channel.objects.all()
     serializer_class = ChannelSerializer
 
 
 class ChannelUserViewSet(CustomModelViewSet):
+    # /api/v1/channel-users/
     queryset = ChannelUser.objects.all()
     serializer_class = ChannelUserSerializer
     serializer_classes = {
         "list": ChannelUserReadOnlySerializer,
         "retrieve": ChannelUserReadOnlySerializer,
+    }
+    nested_routes = {
+        # /api/v1/channels/{id}/channel-users/
+        "channel_pk": {"channel_id": "kw"},
     }

@@ -4,5 +4,6 @@ from subscription.serializers import SubscriptionSerializer
 
 
 class SubscriptionViewSet(CustomModelViewSet):
+    # /api/v1/subscriptions/
     queryset = Subscription.objects.all()
     serializer_class = SubscriptionSerializer
