@@ -9,6 +9,11 @@ CSRF_TRUSTED_ORIGINS = constants.CSRF_TRUSTED_ORIGINS
 ALLOWED_HOSTS = constants.ALLOWED_HOSTS
 APPEND_SLASH = True
 
+# CORS
+CORS_ALLOW_ALL_ORIGINS = constants.CORS_ALLOW_ALL_ORIGINS
+CORS_ALLOWED_ORIGINS = constants.CORS_ALLOWED_ORIGINS
+CORS_ALLOW_METHODS = constants.CORS_ALLOW_METHODS
+
 # Application definition
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -19,6 +24,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Plugins
     "rest_framework",
+    "corsheaders",
     # Apps
     "user",
     "channel",
