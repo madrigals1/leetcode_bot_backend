@@ -13,3 +13,11 @@ exclude = '''
 profile = "black"
 line_length = 88
 skip = ["migrations"]
+
+[tool.mypy]
+python_version = "3.8.10"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+ignore_missing_imports = "True"
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
