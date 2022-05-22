@@ -1,0 +1,14 @@
+import requests
+from contexts import Context
+
+
+def query(context: Context):
+    response = requests.post(
+        url=context.link,
+        data=context.query,
+        headers=context.headers,
+    )
+
+    response.raise_for_status()
+
+    return response.json()
