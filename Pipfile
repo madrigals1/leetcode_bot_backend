@@ -4,7 +4,7 @@ verify_ssl = true
 name = "pypi"
 
 [scripts]
-lint = "bash -c 'isort . && black .'"
+lint = "bash -c 'isort . && black . && mypy .'"
 
 [packages]
 djangorestframework = "3.13.1"
