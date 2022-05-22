@@ -29,3 +29,47 @@ PAGINATION_PAGE_SIZE = int(os.getenv("PAGINATION_PAGE_SIZE", "10"))
 
 # LeetCode
 LEETCODE_URL = os.getenv("LEETCODE_URL", "https://leetcode.com")
+
+# Emoji
+class Emoji:
+    ABACUS = "🧮"
+    ERROR = "❗"
+    CROSS_MARK = "❌"
+    SUCCESS = "✅"
+    WAITING = "⏳"
+    COOL = "😎"
+    WASTEBASKET = "🗑️"
+    CHART = "📊"
+    PERSON = "👤"
+    CLIPBOARD = "📋"
+    BACK_ARROW = "🔙"
+    GREEN_CIRCLE = "🟢"
+    YELLOW_CIRCLE = "🟡"
+    RED_CIRCLE = "🔴"
+    BLUE_CIRCLE = "🔵"
+    BLUE_DIAMOND = "🔷"
+    HEART = "💚"
+    ROFL = "🤣"
+    CRY = "😢"
+    SWEAR = "🤬"
+    THINK = "🤔"
+    FEAR = "😱"
+    PROGRAMMER = "👨‍💻"
+    BELL = "🔔"
+
+
+SUBMISSION_STATUS_MAP = {
+    "Accepted": f"{Emoji.HEART} Accepted",
+    "Runtime Error": f"{Emoji.ROFL} Runtime Error",
+    "Compile Error": f"{Emoji.ROFL} Compile Error",
+    "Wrong Answer": f"{Emoji.CRY} Wrong Answer",
+    "Time Limit Exceeded": f"{Emoji.SWEAR} Time Limit Exceeded",
+    "Memory Limit Exceeded": f"{Emoji.THINK} Memory Limit Exceeded",
+    "Output Limit Exceeded": f"{Emoji.FEAR} Output Limit Exceeded",
+}
+
+
+class Cumulative:
+    EASY_POINTS: int(os.getenv("CML_EASY_POINTS", "1"))
+    MEDIUM_POINTS: int(os.getenv("CML_MEDIUM_POINTS", "2"))
+    HARD_POINTS: int(os.getenv("CML_HARD_POINTS", "3"))
