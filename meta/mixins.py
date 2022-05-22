@@ -1,10 +1,12 @@
+from typing import Any
+
 from django.conf import settings
 from django.forms.utils import pretty_name
 from django.http import HttpResponseRedirect
 from rest_framework.decorators import action
 
 
-def NestedRedirectAction(*url_paths):
+def NestedRedirectAction(*url_paths: str) -> Any:
     class Mixin:
         pass
 
