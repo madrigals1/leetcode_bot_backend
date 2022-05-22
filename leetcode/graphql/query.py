@@ -1,5 +1,6 @@
 import requests
-from contexts import Context
+
+from .contexts import Context
 
 
 def query(context: Context):
