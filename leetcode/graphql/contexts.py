@@ -3,6 +3,7 @@ from config import constants
 from .models import Context
 
 graphql_link = f"{constants.LEETCODE_URL}/graphql/"
+headers = {"Content-Type": "application/json"}
 
 
 def get_contest_ranking_context(username: str) -> Context:
@@ -21,7 +22,7 @@ def get_contest_ranking_context(username: str) -> Context:
         },
     }
 
-    return Context(link=graphql_link, query=query, headers={})
+    return Context(link=graphql_link, query=query, headers=headers)
 
 
 def get_recent_submission_list_context(username: str) -> Context:
@@ -52,7 +53,7 @@ def get_recent_submission_list_context(username: str) -> Context:
         },
     }
 
-    return Context(link=graphql_link, query=query, headers={})
+    return Context(link=graphql_link, query=query, headers=headers)
 
 
 def get_user_profile_context(username: str) -> Context:
@@ -130,7 +131,7 @@ def get_user_profile_context(username: str) -> Context:
         },
     }
 
-    return Context(link=graphql_link, query=query, headers={})
+    return Context(link=graphql_link, query=query, headers=headers)
 
 
 def get_language_stats_context(username: str) -> Context:
@@ -150,4 +151,4 @@ def get_language_stats_context(username: str) -> Context:
         },
     }
 
-    return Context(link=graphql_link, query=query, headers={})
+    return Context(link=graphql_link, query=query, headers=headers)
