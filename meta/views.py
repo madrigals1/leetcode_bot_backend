@@ -1,3 +1,5 @@
+from typing import Any, Dict
+
 from rest_framework import viewsets
 
 from meta.paginations import CustomPagination
@@ -5,8 +7,10 @@ from meta.paginations import CustomPagination
 
 class CustomModelViewSet(viewsets.ModelViewSet):
     pagination_class = CustomPagination
+    serializer_classes: Dict[str, Any] = {}
+    nested_routes: Dict[str, Any] = {}
 
-    def _update_filter_with_value(self, filter, value):
+    def _update_filter_with_value(self, filter, value) -> Dict[str, Any]:
         updated_filter = {}
 
         for filter_key, filter_value in filter.items():
