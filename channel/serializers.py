@@ -30,6 +30,7 @@ class ChannelUserSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+
 class ChannelUserReadOnlySerializer(ChannelUserSerializer):
     channel = ChannelSerializer()
     user = UserSerializer()
