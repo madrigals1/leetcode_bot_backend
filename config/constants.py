@@ -70,6 +70,6 @@ SUBMISSION_STATUS_MAP = {
 
 
 class Cumulative:
-    EASY_POINTS: int(os.getenv("CML_EASY_POINTS", "1"))
-    MEDIUM_POINTS: int(os.getenv("CML_MEDIUM_POINTS", "2"))
-    HARD_POINTS: int(os.getenv("CML_HARD_POINTS", "3"))
+    EASY_POINTS = float(os.getenv("CML_EASY_POINTS", "1"))
+    MEDIUM_POINTS = float(os.getenv("CML_MEDIUM_POINTS", "2"))
+    HARD_POINTS = float(os.getenv("CML_HARD_POINTS", "3"))
