@@ -14,7 +14,7 @@ from .graphql.models import (
 def convert_submissions(data: RecentSubmissionList) -> List[SubmissionData]:
     return [
         SubmissionData(
-            link=f"{constants.LEETCODE_URL}/problems/{submission.titleSlug}",
+            link=f"{constants.LEETCODE_URL}/problems/{submission.titleSlug}/",
             status=constants.SUBMISSION_STATUS_MAP[submission.statusDisplay],
             language=[
                 language.verboseName

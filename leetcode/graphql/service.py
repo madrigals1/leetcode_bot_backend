@@ -33,7 +33,7 @@ class LeetcodeService:
         return User(
             exists=True,
             name=user_data.matchedUser.profile.realName,
-            link=f"{constants.LEETCODE_URL}/${username}",
+            link=f"{constants.LEETCODE_URL}/${username}/",
             username=username,
             solved=user_data.matchedUser.submitStats.acSubmissionNum[0].count,
             all=user_data.allQuestionsCount[0].count,

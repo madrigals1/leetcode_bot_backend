@@ -2,7 +2,7 @@ from config import constants
 
 from .models import Context
 
-graphql_link = f"{constants.LEETCODE_URL}/graphql"
+graphql_link = f"{constants.LEETCODE_URL}/graphql/"
 
 
 def get_contest_ranking_context(username: str) -> Context:
