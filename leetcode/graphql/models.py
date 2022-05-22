@@ -222,17 +222,17 @@ class User:
     @staticmethod
     def NotFound():
         return User(
-            exists = False,
-            name = None,
-            link = None,
-            username = None,
-            solved = None,
-            all = None,
-            profile = None,
-            contributions = None,
-            contestData = None,
-            submitStats = None,
-            computed = None,
+            exists=False,
+            name=None,
+            link=None,
+            username=None,
+            solved=None,
+            all=None,
+            profile=None,
+            contributions=None,
+            contestData=None,
+            submitStats=None,
+            computed=None,
         )
 
 
