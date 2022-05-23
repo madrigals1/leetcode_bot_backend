@@ -1,3 +1,5 @@
+import json
+
 import requests
 
 from .contexts import Context
@@ -6,10 +8,10 @@ from .contexts import Context
 def query(context: Context):
     response = requests.post(
         url=context.link,
-        data=context.query,
+        data=json.dumps(context.query),
         headers=context.headers,
     )
 
     response.raise_for_status()
 
-    return response.json()
+    return response.json().get("data", {})
