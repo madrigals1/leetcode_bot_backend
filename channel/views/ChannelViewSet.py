@@ -36,4 +36,4 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
             )
             return Response(data=channel_serializer.data, status=status.HTTP_200_OK)
         except Channel.DoesNotExist:
-            return Response(status=status.HTTP_204_NO_CONTENT)
+            return Response(status=status.HTTP_404_NOT_FOUND)
