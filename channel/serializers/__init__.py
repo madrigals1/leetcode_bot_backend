@@ -1,4 +1,6 @@
-from .ChannelReadOnlySerializer import ChannelReadOnlySerializer
 from .ChannelSerializer import ChannelSerializer
-from .ChannelUserReadOnlySerializer import ChannelUserReadOnlySerializer
 from .ChannelUserSerializer import ChannelUserSerializer
+
+if True:
+    from .ChannelReadOnlySerializer import ChannelReadOnlySerializer
+    from .ChannelUserReadOnlySerializer import ChannelUserReadOnlySerializer
