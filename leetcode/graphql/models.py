@@ -140,7 +140,7 @@ class Contest(Picklable):
         self.get_or_convert(userContestRanking, UserContestRankingNode)
         self.userContestRankingHistory = [
             self.get_or_convert(ucrh, UserContestRankingHistoryNode)
-            for ucrh in userContestRankingHistory
+            for ucrh in userContestRankingHistory or []
         ]
 
 
@@ -211,7 +211,7 @@ class UserComputedData(Picklable):
     ) -> None:
         self.submissions = [
             self.get_or_convert(submission, SubmissionData)
-            for submission in submissions
+            for submission in submissions or []
         ]
         self.problemsSolved = self.get_or_convert(
             problemsSolved, UserProblemsSolvedData
@@ -248,10 +248,12 @@ class UserSubmitStatsNode(Picklable):
         **kwargs,
     ) -> None:
         self.acSubmissionNum = [
-            self.get_or_convert(asn, SubmissionsCountNode) for asn in acSubmissionNum
+            self.get_or_convert(asn, SubmissionsCountNode)
+            for asn in acSubmissionNum or []
         ]
         self.totalSubmissionNum = [
-            self.get_or_convert(tsn, SubmissionsCountNode) for tsn in totalSubmissionNum
+            self.get_or_convert(tsn, SubmissionsCountNode)
+            for tsn in totalSubmissionNum or []
         ]
 
 
@@ -308,7 +310,7 @@ class User(Picklable):
         self.computed = self.get_or_convert(computed, UserComputedData)
         self.languageStats = [
             self.get_or_convert(languageStat, LanguageProblemCount)
-            for languageStat in languageStats
+            for languageStat in languageStats or []
         ]
 
     @staticmethod
@@ -398,7 +400,9 @@ class UserNode(Picklable):
         **kwargs,
     ) -> None:
         self.activeBadge = self.get_or_convert(activeBadge, UserBadgeNode)
-        self.badges = [self.get_or_convert(badge, UserBadgeNode) for badge in badges]
+        self.badges = [
+            self.get_or_convert(badge, UserBadgeNode) for badge in badges or []
+        ]
         self.contributions = self.get_or_convert(contributions, UserContributionNode)
         self.githubUrl = githubUrl
         self.profile = self.get_or_convert(profile, UserProfileNode)
@@ -406,12 +410,12 @@ class UserNode(Picklable):
         self.submissionCalendar = submissionCalendar
         self.submitStats = self.get_or_convert(submitStats, UserSubmitStatsNode)
         self.upcomingBadges = [
-            self.get_or_convert(badge, BadgeNode) for badge in upcomingBadges
+            self.get_or_convert(badge, BadgeNode) for badge in upcomingBadges or []
         ]
         self.username = username
         self.languageProblemCount = [
             self.get_or_convert(lpc, LanguageProblemCount)
-            for lpc in languageProblemCount
+            for lpc in languageProblemCount or []
         ]
 
 
@@ -427,7 +431,8 @@ class UserProfile(Picklable):
         **kwargs,
     ) -> None:
         self.allQuestionsCount = [
-            self.get_or_convert(aqc, AllQuestionsNode) for aqc in allQuestionsCount
+            self.get_or_convert(aqc, AllQuestionsNode)
+            for aqc in allQuestionsCount or []
         ]
         self.matchedUser = self.get_or_convert(matchedUser, UserNode)
 
@@ -485,11 +490,12 @@ class RecentSubmissionList(Picklable):
         **kwargs,
     ) -> None:
         self.languageList = [
-            self.get_or_convert(language, LanguageNode) for language in languageList
+            self.get_or_convert(language, LanguageNode)
+            for language in languageList or []
         ]
         self.recentSubmissionList = [
             self.get_or_convert(submission, SubmissionDumpNode)
-            for submission in recentSubmissionList
+            for submission in recentSubmissionList or []
         ]
 
 
