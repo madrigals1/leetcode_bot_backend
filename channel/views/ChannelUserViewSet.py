@@ -1,0 +1,13 @@
+from channel.models import ChannelUser
+from channel.serializers import ChannelUserReadOnlySerializer, ChannelUserSerializer
+from meta.views import CustomModelViewSet
+
+
+class ChannelUserViewSet(CustomModelViewSet):
+    queryset = ChannelUser.objects.select_related("channel", "user")
+    serializer_class = ChannelUserSerializer
+    serializer_classes = {
+        "list": ChannelUserReadOnlySerializer,
+        "retrieve": ChannelUserReadOnlySerializer,
+    }
+    nested_routes = {"channel_pk": {"channel_id": "kw"}}
