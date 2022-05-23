@@ -1,5 +1,6 @@
 from datetime import datetime
 
+import pytz
 from apscheduler.schedulers.background import BackgroundScheduler
 from django_apscheduler.jobstores import DjangoJobStore, register_events
 
@@ -15,7 +16,7 @@ def start():
         "interval",
         minutes=15,
         name="auto_refresh_users_from_leetcode",
-        next_run_time=datetime.now(),
+        next_run_time=datetime.now(tz=pytz.UTC),
     )
     def auto_refresh_users_from_leetcode():
         refresh_users_from_leetcode()
