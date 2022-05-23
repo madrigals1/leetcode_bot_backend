@@ -1,7 +1,24 @@
-from typing import Any, Dict, List
+import json
+from typing import Any, Dict, List, Optional, Union
+
+import jsonpickle
 
 
-class UserProfileNode:
+class Picklable:
+    def toJSON(self) -> Dict[str, Any]:
+        return json.loads(jsonpickle.encode(self))
+
+    @staticmethod
+    def fromJSON(json_str):
+        return jsonpickle.decode(json_str)
+
+    def get_or_convert(self, value: Union[Any, Dict[str, Any]], expectedType: Any):
+        if type(value) == dict:
+            return expectedType(**value)
+        return value
+
+
+class UserProfileNode(Picklable):
     aboutMe: str
     company: str
     countryName: str
@@ -27,6 +44,8 @@ class UserProfileNode:
         starRating: float,
         userAvatar: str,
         websites: List[str],
+        *args,
+        **kwargs,
     ) -> None:
         self.aboutMe = aboutMe
         self.company = company
@@ -41,66 +60,91 @@ class UserProfileNode:
         self.websites = websites
 
 
-class UserContributionNode:
+class UserContributionNode(Picklable):
     points: float
     questionCount: float
     testcaseCount: float
 
     def __init__(
-        self, points: float, questionCount: float, testcaseCount: float
+        self,
+        points: float,
+        questionCount: float,
+        testcaseCount: float,
+        *args,
+        **kwargs,
     ) -> None:
         self.points = points
         self.questionCount = questionCount
         self.testcaseCount = testcaseCount
 
 
-class UserContestRankingNode:
-    attendedContestsCount: float
-    globalRanking: float
+class UserContestRankingNode(Picklable):
+    attendedContestsCount: int
+    globalRanking: int
     rating: float
 
     def __init__(
-        self, attendedContestsCount: float, globalRanking: float, rating: float
+        self,
+        attendedContestsCount: int = 0,
+        globalRanking: int = 0,
+        rating: float = 0,
+        *args,
+        **kwargs,
     ) -> None:
         self.attendedContestsCount = attendedContestsCount
         self.globalRanking = globalRanking
         self.rating = rating
 
 
-class ContestNode:
+class ContestNode(Picklable):
     startTime: float
     title: str
 
-    def __init__(self, startTime: float, title: str) -> None:
+    def __init__(self, startTime: float, title: str, *args, **kwargs) -> None:
         self.startTime = startTime
         self.title = title
 
 
-class UserContestRankingHistoryNode:
+class UserContestRankingHistoryNode(Picklable):
     contest: ContestNode
     ranking: float
     rating: float
 
-    def __init__(self, contest: ContestNode, ranking: float, rating: float) -> None:
-        self.contest = contest
+    def __init__(
+        self,
+        contest: Union[ContestNode, Dict[str, Any]],
+        ranking: float,
+        rating: float,
+        *args,
+        **kwargs,
+    ) -> None:
+        self.contest = self.get_or_convert(contest, ContestNode)
+
         self.ranking = ranking
         self.rating = rating
 
 
-class Contest:
+class Contest(Picklable):
     userContestRanking: UserContestRankingNode
     userContestRankingHistory: List[UserContestRankingHistoryNode]
 
     def __init__(
         self,
-        userContestRanking: UserContestRankingNode,
-        userContestRankingHistory: List[UserContestRankingHistoryNode],
+        userContestRanking: Union[UserContestRankingNode, Dict[str, Any]],
+        userContestRankingHistory: List[
+            Union[UserContestRankingHistoryNode, Dict[str, Any]]
+        ] = [],
+        *args,
+        **kwargs,
     ) -> None:
-        self.userContestRanking = userContestRanking
-        self.userContestRankingHistory = userContestRankingHistory
+        self.get_or_convert(userContestRanking, UserContestRankingNode)
+        self.userContestRankingHistory = [
+            self.get_or_convert(ucrh, UserContestRankingHistoryNode)
+            for ucrh in userContestRankingHistory
+        ]
 
 
-class SubmissionData:
+class SubmissionData(Picklable):
     link: str
     status: str
     language: str
@@ -118,6 +162,8 @@ class SubmissionData:
         time: str,
         memory: str,
         runtime: str,
+        *args,
+        **kwargs,
     ) -> None:
         self.link = link
         self.status = status
@@ -128,7 +174,7 @@ class SubmissionData:
         self.runtime = runtime
 
 
-class UserProblemsSolvedData:
+class UserProblemsSolvedData(Picklable):
     easy: float
     medium: float
     hard: float
@@ -136,7 +182,14 @@ class UserProblemsSolvedData:
     cumulative: float
 
     def __init__(
-        self, easy: float, medium: float, hard: float, all: float, cumulative: float
+        self,
+        easy: float,
+        medium: float,
+        hard: float,
+        all: float,
+        cumulative: float,
+        *args,
+        **kwargs,
     ) -> None:
         self.easy = easy
         self.medium = medium
@@ -145,42 +198,64 @@ class UserProblemsSolvedData:
         self.cumulative = cumulative
 
 
-class UserComputedData:
+class UserComputedData(Picklable):
     submissions: List[SubmissionData]
     problemsSolved: UserProblemsSolvedData
 
     def __init__(
-        self, submissions: List[SubmissionData], problemsSolved: UserProblemsSolvedData
+        self,
+        submissions: List[Union[Dict[str, Any], SubmissionData]],
+        problemsSolved: Union[UserProblemsSolvedData, Dict[str, Any]],
+        *args,
+        **kwargs,
     ) -> None:
-        self.submissions = submissions
-        self.problemsSolved = problemsSolved
+        self.submissions = [
+            self.get_or_convert(submission, SubmissionData)
+            for submission in submissions
+        ]
+        self.problemsSolved = self.get_or_convert(
+            problemsSolved, UserProblemsSolvedData
+        )
 
 
-class SubmissionsCountNode:
+class SubmissionsCountNode(Picklable):
     count: float
     difficulty: str
     submissions: float
 
-    def __init__(self, count: float, difficulty: str, submissions: float) -> None:
+    def __init__(
+        self,
+        count: float,
+        difficulty: str,
+        submissions: float,
+        *args,
+        **kwargs,
+    ) -> None:
         self.count = count
         self.difficulty = difficulty
         self.submissions = submissions
 
 
-class UserSubmitStatsNode:
+class UserSubmitStatsNode(Picklable):
     acSubmissionNum: List[SubmissionsCountNode]
     totalSubmissionNum: List[SubmissionsCountNode]
 
     def __init__(
         self,
-        acSubmissionNum: List[SubmissionsCountNode],
-        totalSubmissionNum: List[SubmissionsCountNode],
+        acSubmissionNum: List[Union[SubmissionsCountNode, Dict[str, Any]]],
+        totalSubmissionNum: List[Union[SubmissionsCountNode, Dict[str, Any]]],
+        *args,
+        **kwargs,
     ) -> None:
-        self.acSubmissionNum = acSubmissionNum
-        self.totalSubmissionNum = totalSubmissionNum
+        self.acSubmissionNum = [
+            self.get_or_convert(asn, SubmissionsCountNode) for asn in acSubmissionNum
+        ]
+        self.totalSubmissionNum = [
+            self.get_or_convert(tsn, SubmissionsCountNode) for tsn in totalSubmissionNum
+        ]
 
 
-class User:
+class User(Picklable):
     exists: bool
     name: str
     link: str
@@ -201,11 +276,11 @@ class User:
         username: str,
         solved: float,
         all: float,
-        profile: UserProfileNode,
-        contributions: UserContributionNode,
-        contestData: Contest,
-        submitStats: UserSubmitStatsNode,
-        computed: UserComputedData,
+        profile: Union[UserProfileNode, Dict[str, Any]],
+        contributions: Union[UserContributionNode, Dict[str, Any]],
+        contestData: Union[Contest, Dict[str, Any]],
+        submitStats: Union[UserSubmitStatsNode, Dict[str, Any]],
+        computed: Union[UserComputedData, Dict[str, Any]],
     ) -> None:
         self.exists = exists
         self.name = name
@@ -213,11 +288,11 @@ class User:
         self.username = username
         self.solved = solved
         self.all = all
-        self.profile = profile
-        self.contributions = contributions
-        self.contestData = contestData
-        self.submitStats = submitStats
-        self.computed = computed
+        self.profile = self.get_or_convert(profile, UserProfileNode)
+        self.contributions = self.get_or_convert(contributions, UserContributionNode)
+        self.contestData = self.get_or_convert(contestData, Contest)
+        self.submitStats = self.get_or_convert(submitStats, UserSubmitStatsNode)
+        self.computed = self.get_or_convert(computed, UserComputedData)
 
     @staticmethod
     def NotFound():
@@ -236,97 +311,115 @@ class User:
         )
 
 
-class AllQuestionsNode:
+class AllQuestionsNode(Picklable):
     difficulty: str
     count: float
 
-    def __init__(self, difficulty: str, count: float) -> None:
+    def __init__(self, difficulty: str, count: float, *args, **kwargs) -> None:
         self.difficulty = difficulty
         self.count = count
 
 
-class UserBadgeNode:
-    creationDate: str
-    displayName: str
-    icon: str
+class UserBadgeNode(Picklable):
     id: str
+    creationDate: Optional[str]
+    displayName: Optional[str]
+    icon: Optional[str]
 
-    def __init__(self, creationDate: str, displayName: str, icon: str, id: str) -> None:
+    def __init__(
+        self,
+        id: str,
+        creationDate: str = None,
+        displayName: str = None,
+        icon: str = None,
+        *args,
+        **kwargs,
+    ) -> None:
+        self.id = id
         self.creationDate = creationDate
         self.displayName = displayName
         self.icon = icon
-        self.id = id
 
 
-class BadgeNode:
+class BadgeNode(Picklable):
     icon: str
     name: str
 
-    def __init__(self, icon: str, name: str) -> None:
+    def __init__(self, icon: str, name: str, *args, **kwargs) -> None:
         self.icon = icon
         self.name = name
 
 
-class UserNode:
-    activeBadge: UserBadgeNode
+class UserNode(Picklable):
+    activeBadge: Optional[UserBadgeNode]
     badges: List[UserBadgeNode]
     contributions: UserContributionNode
     githubUrl: str
     profile: UserProfileNode
     socialAccounts: List[str]
-    submissionsCalendar: str
+    submissionCalendar: str
     submitStats: UserSubmitStatsNode
     upcomingBadges: List[BadgeNode]
     username: str
 
     def __init__(
         self,
-        activeBadge: UserBadgeNode,
-        badges: List[UserBadgeNode],
-        contributions: UserContributionNode,
+        activeBadge: Union[UserBadgeNode, Dict[str, Any]],
+        badges: List[Dict[str, Any]],
+        contributions: Dict[str, Any],
         githubUrl: str,
-        profile: UserProfileNode,
+        profile: Dict[str, Any],
         socialAccounts: List[str],
-        submissionsCalendar: str,
-        submitStats: UserSubmitStatsNode,
-        upcomingBadges: List[BadgeNode],
+        submissionCalendar: str,
+        submitStats: Dict[str, Any],
+        upcomingBadges: List[Dict[str, Any]],
         username: str,
+        *args,
+        **kwargs,
     ) -> None:
-        self.activeBadge = activeBadge
-        self.badges = badges
-        self.contributions = contributions
+        self.activeBadge = self.get_or_convert(activeBadge, UserBadgeNode)
+        self.badges = [self.get_or_convert(badge, UserBadgeNode) for badge in badges]
+        self.contributions = self.get_or_convert(contributions, UserContributionNode)
         self.githubUrl = githubUrl
-        self.profile = profile
+        self.profile = self.get_or_convert(profile, UserProfileNode)
         self.socialAccounts = socialAccounts
-        self.submissionsCalendar = submissionsCalendar
-        self.submitStats = submitStats
-        self.upcomingBadges = upcomingBadges
+        self.submissionCalendar = submissionCalendar
+        self.submitStats = self.get_or_convert(submitStats, UserSubmitStatsNode)
+        self.upcomingBadges = [
+            self.get_or_convert(badge, BadgeNode) for badge in upcomingBadges
+        ]
         self.username = username
 
 
-class UserProfile:
+class UserProfile(Picklable):
     allQuestionsCount: List[AllQuestionsNode]
     matchedUser: UserNode
 
     def __init__(
-        self, allQuestionsCount: List[AllQuestionsNode], matchedUser: UserNode
+        self,
+        allQuestionsCount: List[Dict[str, Any]],
+        matchedUser: Dict[str, Any],
+        *args,
+        **kwargs,
     ) -> None:
-        self.allQuestionsCount = allQuestionsCount
-        self.matchedUser = matchedUser
+        self.allQuestionsCount = [
+            self.get_or_convert(aqc, AllQuestionsNode) for aqc in allQuestionsCount
+        ]
+        self.matchedUser = self.get_or_convert(matchedUser, UserNode)
 
 
-class LanguageNode:
+class LanguageNode(Picklable):
     id: float
     name: str
     verboseName: str
 
-    def __init__(self, id: float, name: str, verboseName: str) -> None:
+    def __init__(self, id: float, name: str, verboseName: str, *args, **kwargs) -> None:
         self.id = id
         self.name = name
         self.verboseName = verboseName
 
 
-class SubmissionDumpNode:
+class SubmissionDumpNode(Picklable):
     lang: str
     statusDisplay: str
     time: str
@@ -344,6 +437,8 @@ class SubmissionDumpNode:
         titleSlug: str,
         memory: str,
         runtime: str,
+        *args,
+        **kwargs,
     ) -> None:
         self.lang = lang
         self.statusDisplay = statusDisplay
@@ -354,26 +449,33 @@ class SubmissionDumpNode:
         self.runtime = runtime
 
 
-class RecentSubmissionList:
+class RecentSubmissionList(Picklable):
     languageList: List[LanguageNode]
     recentSubmissionList: List[SubmissionDumpNode]
 
     def __init__(
         self,
-        languageList: List[LanguageNode],
-        recentSubmissionList: List[SubmissionDumpNode],
+        languageList: List[Dict[str, Any]],
+        recentSubmissionList: List[Dict[str, Any]],
+        *args,
+        **kwargs,
     ) -> None:
-        self.languageList = languageList
-        self.recentSubmissionList = recentSubmissionList
+        self.languageList = [
+            self.get_or_convert(language, LanguageNode) for language in languageList
+        ]
+        self.recentSubmissionList = [
+            self.get_or_convert(submission, SubmissionDumpNode)
+            for submission in recentSubmissionList
+        ]
 
 
-class Context:
+class Context(Picklable):
     link: str
     query: Dict[str, Any]
     headers: Dict[str, Any]
 
     def __init__(
-        self, link: str, query: Dict[str, Any], headers: Dict[str, Any]
+        self, link: str, query: Dict[str, Any], headers: Dict[str, Any], *args, **kwargs
     ) -> None:
         self.link = link
         self.query = query
