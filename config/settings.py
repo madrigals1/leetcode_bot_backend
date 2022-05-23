@@ -108,3 +108,4 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # APScheduler
 APSCHEDULER_DATETIME_FORMAT = "N j, Y, f:s a"
 APSCHEDULER_RUN_NOW_TIMEOUT = 25  # Seconds
+SCHEDULER_IS_ACTIVE = True
