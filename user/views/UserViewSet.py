@@ -9,6 +9,7 @@ from user.serializers import (
     UserCountRequestSerializer,
     UserCountResponseSerializer,
     UserSerializer,
+    UserUsernameOnlySerializer,
 )
 
 
@@ -36,4 +37,15 @@ class UserViewSet(CustomModelViewSet):
         serializer = UserCountResponseSerializer(data={"count": count})
         serializer.is_valid(raise_exception=True)
 
+        return Response(data=serializer.data, status=status.HTTP_200_OK)
+
+    @action(
+        methods=["get"],
+        detail=False,
+        url_path="username-only",
+        serializer_class=UserUsernameOnlySerializer,
+    )
+    def username_only(self, request, pk=None):
+        usernames = User.objects.only("username")
+        serializer = UserUsernameOnlySerializer(usernames, many=True)
         return Response(data=serializer.data, status=status.HTTP_200_OK)
