@@ -255,6 +255,15 @@ class UserSubmitStatsNode(Picklable):
         ]
 
 
+class LanguageProblemCount(Picklable):
+    languageName: str
+    problemsSolved: int
+
+    def __init__(self, languageName: str, problemsSolved: int, *args, **kwargs) -> None:
+        self.languageName = languageName
+        self.problemsSolved = problemsSolved
+
+
 class User(Picklable):
     exists: bool
     name: str
@@ -267,6 +276,7 @@ class User(Picklable):
     contestData: Contest
     submitStats: UserSubmitStatsNode
     computed: UserComputedData
+    languageStats: List[LanguageProblemCount]
 
     def __init__(
         self,
@@ -281,6 +291,9 @@ class User(Picklable):
         contestData: Union[Contest, Dict[str, Any]],
         submitStats: Union[UserSubmitStatsNode, Dict[str, Any]],
         computed: Union[UserComputedData, Dict[str, Any]],
+        languageStats: List[Union[LanguageProblemCount, Dict[str, Any]]],
+        *args,
+        **kwargs,
     ) -> None:
         self.exists = exists
         self.name = name
@@ -293,6 +306,10 @@ class User(Picklable):
         self.contestData = self.get_or_convert(contestData, Contest)
         self.submitStats = self.get_or_convert(submitStats, UserSubmitStatsNode)
         self.computed = self.get_or_convert(computed, UserComputedData)
+        self.languageStats = [
+            self.get_or_convert(languageStat, LanguageProblemCount)
+            for languageStat in languageStats
+        ]
 
     @staticmethod
     def NotFound():
@@ -361,19 +378,21 @@ class UserNode(Picklable):
     submitStats: UserSubmitStatsNode
     upcomingBadges: List[BadgeNode]
     username: str
+    languageProblemCount: List[LanguageProblemCount]
 
     def __init__(
         self,
         activeBadge: Union[UserBadgeNode, Dict[str, Any]],
-        badges: List[Dict[str, Any]],
-        contributions: Dict[str, Any],
+        badges: List[Union[UserBadgeNode, Dict[str, Any]]],
+        contributions: Union[UserContributionNode, Dict[str, Any]],
         githubUrl: str,
-        profile: Dict[str, Any],
+        profile: Union[UserProfileNode, Dict[str, Any]],
         socialAccounts: List[str],
         submissionCalendar: str,
-        submitStats: Dict[str, Any],
-        upcomingBadges: List[Dict[str, Any]],
+        submitStats: Union[UserSubmitStatsNode, Dict[str, Any]],
+        upcomingBadges: List[Union[BadgeNode, Dict[str, Any]]],
         username: str,
+        languageProblemCount: List[Union[LanguageProblemCount, Dict[str, Any]]],
         *args,
         **kwargs,
     ) -> None:
@@ -389,6 +408,10 @@ class UserNode(Picklable):
             self.get_or_convert(badge, BadgeNode) for badge in upcomingBadges
         ]
         self.username = username
+        self.languageProblemCount = [
+            self.get_or_convert(lpc, LanguageProblemCount)
+            for lpc in languageProblemCount
+        ]
 
 
 class UserProfile(Picklable):
