@@ -29,7 +29,9 @@ PAGINATION_PAGE_SIZE = int(os.getenv("PAGINATION_PAGE_SIZE", "10"))
 
 # LeetCode
 LEETCODE_URL = os.getenv("LEETCODE_URL", "https://leetcode.com")
-LEETCODE_REFRESH_TIME = int(os.getenv("LEETCODE_REFRESH_TIME", "15"))
+LEETCODE_REFRESH_TIME_IN_MINUTES = int(
+    os.getenv("LEETCODE_REFRESH_TIME_IN_MINUTES", "15")
+)
 
 # Emoji
 class Emoji:
