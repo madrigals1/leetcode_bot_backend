@@ -7,38 +7,40 @@ from leetcode.graphql.contexts import (
 from leetcode.graphql.query import query
 from leetcode.utils import convert_submissions, getProblemsSolved
 
-from .models import Contest, SubmissionData, User, UserComputedData, UserProfile
+from .models import Contest, RecentSubmissionList, User, UserComputedData, UserProfile
 
 
 class LeetcodeService:
     @staticmethod
     def get_data_from_username(username: str) -> User:
-        user_data: UserProfile = query(get_user_profile_context(username))
+        user_data_dict = query(get_user_profile_context(username))
+        user_data = UserProfile(**user_data_dict)
 
         if not user_data or not user_data.matchedUser:
             return User.NotFound()
 
         # Submission
-        submission_data: SubmissionData = query(
-            get_recent_submission_list_context(username)
-        )
+        submission_data_dict = query(get_recent_submission_list_context(username))
+        submission_data = RecentSubmissionList(**submission_data_dict)
         converted_submission_data = convert_submissions(submission_data)
 
         # Contest
-        contest_data: Contest = query(get_contest_ranking_context(username))
+        contest_data_dict = query(get_contest_ranking_context(username))
+        contest_data = Contest(**contest_data_dict)
 
         # Solved Problems
-        problems_solved = getProblemsSolved()
+        matched_user = user_data.matchedUser
+        problems_solved = getProblemsSolved(matched_user.submitStats.acSubmissionNum)
 
         return User(
             exists=True,
-            name=user_data.matchedUser.profile.realName,
+            name=matched_user.profile.realName,
             link=f"{constants.LEETCODE_URL}/${username}/",
             username=username,
-            solved=user_data.matchedUser.submitStats.acSubmissionNum[0].count,
+            solved=matched_user.submitStats.acSubmissionNum[0].count,
             all=user_data.allQuestionsCount[0].count,
-            profile=user_data.matchedUser.profile,
-            contributions=user_data.matchedUser.contributions,
+            profile=matched_user.profile,
+            contributions=matched_user.contributions,
             contestData=contest_data,
             submitStats=user_data.matchedUser.submitStats,
             computed=UserComputedData(
