@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from channel.models import Channel, ChannelUser
+from subscription.serializers import SubscriptionSerializer
 from user.serializers import UserSerializer
 
 
@@ -13,9 +14,14 @@ class ChannelSerializer(serializers.ModelSerializer):
             "chat_id",
             "provider",
             "user_limit",
+            "subscriptions",
             "created_at",
             "updated_at",
         ]
+
+
+class ChannelReadOnlySerializer(serializers.ModelSerializer):
+    subscriptions = SubscriptionSerializer(many=True)
 
 
 class ChannelUserSerializer(serializers.ModelSerializer):

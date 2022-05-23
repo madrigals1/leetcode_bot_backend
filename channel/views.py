@@ -20,7 +20,7 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
 
 class ChannelUserViewSet(CustomModelViewSet):
     # /api/v1/channel-users/
-    queryset = ChannelUser.objects.all()
+    queryset = ChannelUser.objects.select_related("channel", "user")
     serializer_class = ChannelUserSerializer
     serializer_classes = {
         "list": ChannelUserReadOnlySerializer,
