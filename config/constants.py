@@ -76,3 +76,10 @@ class Cumulative:
     EASY_POINTS = float(os.getenv("CML_EASY_POINTS", "1"))
     MEDIUM_POINTS = float(os.getenv("CML_MEDIUM_POINTS", "2"))
     HARD_POINTS = float(os.getenv("CML_HARD_POINTS", "3"))
+
+
+# Scheduler
+SCHEDULER_IS_ACTIVE = str_to_bool(os.getenv("SCHEDULER_IS_ACTIVE", "True"))
+SCHEDULER_RUN_IMMEDIATE = SCHEDULER_IS_ACTIVE and str_to_bool(
+    os.getenv("SCHEDULER_RUN_IMMEDIATE", "False")
+)
