@@ -1,6 +1,7 @@
 from apscheduler.schedulers.background import BackgroundScheduler
 from django_apscheduler.jobstores import DjangoJobStore, register_events
 
+from config import constants
 from leetcode.jobs import refresh_users_from_leetcode
 
 
@@ -11,7 +12,7 @@ def start():
 
     @scheduler.scheduled_job(
         "interval",
-        minutes=15,
+        minutes=constants.LEETCODE_REFRESH_TIME,
         name="auto_refresh_users_from_leetcode",
     )
     def auto_refresh_users_from_leetcode():
