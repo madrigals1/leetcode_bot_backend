@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     # Plugins
     "rest_framework",
     "corsheaders",
+    "django_apscheduler",
     # Apps
     "user",
     "channel",
@@ -102,3 +103,7 @@ USE_TZ = True
 STATIC_URL = "static/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# APScheduler
+APSCHEDULER_DATETIME_FORMAT = "N j, Y, f:s a"
+APSCHEDULER_RUN_NOW_TIMEOUT = 25  # Seconds
