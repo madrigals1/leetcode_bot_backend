@@ -1,6 +1,6 @@
 import json
 
-from leetcode.graphql.service import LeetcodeService
+from leetcode import LeetcodeService
 
 
 def refresh_users_from_leetcode():
