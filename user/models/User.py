@@ -1,5 +1,6 @@
 from django.db import models
 
+from leetcode import LeetcodeService
 from meta.models import BaseModel
 
 
@@ -9,3 +10,10 @@ class User(BaseModel):
 
     def __str__(self):
         return f"User - {self.id}"
+
+    def save(self, *args, **kwargs):
+        if not self.pk:
+            leetcode_data = LeetcodeService.get_data_from_username(self.username)
+            self.data = leetcode_data.toJSON()
+
+        super().save(*args, **kwargs)
