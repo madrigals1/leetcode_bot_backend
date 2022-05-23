@@ -122,6 +122,11 @@ def get_user_profile_context(username: str) -> Context:
                         id
                         __typename
                     }
+                    languageProblemCount {
+                        languageName
+                        problemsSolved
+                        __typename
+                    }
                     __typename
                 }
             }
