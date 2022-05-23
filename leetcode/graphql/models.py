@@ -3,16 +3,18 @@ from typing import Any, Dict, List, Optional, Union
 
 import jsonpickle
 
+D = Dict[str, Any]
+
 
 class Picklable:
-    def toJSON(self) -> Dict[str, Any]:
+    def toJSON(self) -> D:
         return json.loads(jsonpickle.encode(self))
 
     @staticmethod
     def fromJSON(json_str):
         return jsonpickle.decode(json_str)
 
-    def get_or_convert(self, value: Union[Any, Dict[str, Any]], expectedType: Any):
+    def get_or_convert(self, value: Union[Any, D], expectedType: Any):
         if type(value) == dict:
             return expectedType(**value)
         return value
@@ -112,7 +114,7 @@ class UserContestRankingHistoryNode(Picklable):
 
     def __init__(
         self,
-        contest: Union[ContestNode, Dict[str, Any]],
+        contest: Union[ContestNode, D],
         ranking: float,
         rating: float,
         *args,
@@ -130,10 +132,8 @@ class Contest(Picklable):
 
     def __init__(
         self,
-        userContestRanking: Union[UserContestRankingNode, Dict[str, Any]],
-        userContestRankingHistory: List[
-            Union[UserContestRankingHistoryNode, Dict[str, Any]]
-        ] = [],
+        userContestRanking: Union[UserContestRankingNode, D],
+        userContestRankingHistory: List[Union[UserContestRankingHistoryNode, D]] = [],
         *args,
         **kwargs,
     ) -> None:
@@ -204,8 +204,8 @@ class UserComputedData(Picklable):
 
     def __init__(
         self,
-        submissions: List[Union[Dict[str, Any], SubmissionData]],
-        problemsSolved: Union[UserProblemsSolvedData, Dict[str, Any]],
+        submissions: List[Union[SubmissionData, D]],
+        problemsSolved: Union[UserProblemsSolvedData, D],
         *args,
         **kwargs,
     ) -> None:
@@ -242,8 +242,8 @@ class UserSubmitStatsNode(Picklable):
 
     def __init__(
         self,
-        acSubmissionNum: List[Union[SubmissionsCountNode, Dict[str, Any]]],
-        totalSubmissionNum: List[Union[SubmissionsCountNode, Dict[str, Any]]],
+        acSubmissionNum: List[Union[SubmissionsCountNode, D]],
+        totalSubmissionNum: List[Union[SubmissionsCountNode, D]],
         *args,
         **kwargs,
     ) -> None:
@@ -286,12 +286,12 @@ class User(Picklable):
         username: str,
         solved: float,
         all: float,
-        profile: Union[UserProfileNode, Dict[str, Any]],
-        contributions: Union[UserContributionNode, Dict[str, Any]],
-        contestData: Union[Contest, Dict[str, Any]],
-        submitStats: Union[UserSubmitStatsNode, Dict[str, Any]],
-        computed: Union[UserComputedData, Dict[str, Any]],
-        languageStats: List[Union[LanguageProblemCount, Dict[str, Any]]],
+        profile: Union[UserProfileNode, D],
+        contributions: Union[UserContributionNode, D],
+        contestData: Union[Contest, D],
+        submitStats: Union[UserSubmitStatsNode, D],
+        computed: Union[UserComputedData, D],
+        languageStats: List[Union[LanguageProblemCount, D]],
         *args,
         **kwargs,
     ) -> None:
@@ -383,17 +383,17 @@ class UserNode(Picklable):
 
     def __init__(
         self,
-        activeBadge: Union[UserBadgeNode, Dict[str, Any]],
-        badges: List[Union[UserBadgeNode, Dict[str, Any]]],
-        contributions: Union[UserContributionNode, Dict[str, Any]],
+        activeBadge: Union[UserBadgeNode, D],
+        badges: List[Union[UserBadgeNode, D]],
+        contributions: Union[UserContributionNode, D],
         githubUrl: str,
-        profile: Union[UserProfileNode, Dict[str, Any]],
+        profile: Union[UserProfileNode, D],
         socialAccounts: List[str],
         submissionCalendar: str,
-        submitStats: Union[UserSubmitStatsNode, Dict[str, Any]],
-        upcomingBadges: List[Union[BadgeNode, Dict[str, Any]]],
+        submitStats: Union[UserSubmitStatsNode, D],
+        upcomingBadges: List[Union[BadgeNode, D]],
         username: str,
-        languageProblemCount: List[Union[LanguageProblemCount, Dict[str, Any]]],
+        languageProblemCount: List[Union[LanguageProblemCount, D]],
         *args,
         **kwargs,
     ) -> None:
@@ -421,8 +421,8 @@ class UserProfile(Picklable):
 
     def __init__(
         self,
-        allQuestionsCount: List[Dict[str, Any]],
-        matchedUser: Dict[str, Any],
+        allQuestionsCount: List[Union[AllQuestionsNode, D]],
+        matchedUser: Union[UserNode, D],
         *args,
         **kwargs,
     ) -> None:
@@ -479,8 +479,8 @@ class RecentSubmissionList(Picklable):
 
     def __init__(
         self,
-        languageList: List[Dict[str, Any]],
-        recentSubmissionList: List[Dict[str, Any]],
+        languageList: List[Union[LanguageNode, D]],
+        recentSubmissionList: List[Union[SubmissionDumpNode, D]],
         *args,
         **kwargs,
     ) -> None:
@@ -495,12 +495,10 @@ class RecentSubmissionList(Picklable):
 
 class Context(Picklable):
     link: str
-    query: Dict[str, Any]
-    headers: Dict[str, Any]
+    query: D
+    headers: D
 
-    def __init__(
-        self, link: str, query: Dict[str, Any], headers: Dict[str, Any], *args, **kwargs
-    ) -> None:
+    def __init__(self, link: str, query: D, headers: D, *args, **kwargs) -> None:
         self.link = link
         self.query = query
         self.headers = headers
