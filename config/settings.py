@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "user",
     "channel",
     "subscription",
+    "scheduler",
 ]
 
 REST_FRAMEWORK = {
