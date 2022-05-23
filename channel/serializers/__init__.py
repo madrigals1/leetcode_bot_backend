@@ -1,3 +1,4 @@
+from .ChannelKeySerializer import ChannelKeySerializer
 from .ChannelSerializer import ChannelSerializer
 from .ChannelUserSerializer import ChannelUserSerializer
 
