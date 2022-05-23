@@ -12,15 +12,15 @@ from .graphql.models import (
 
 
 def convert_submissions(data: RecentSubmissionList) -> List[SubmissionData]:
+    language_map = {
+        language.name: language.verboseName for language in data.languageList
+    }
+
     return [
         SubmissionData(
             link=f"{constants.LEETCODE_URL}/problems/{submission.titleSlug}/",
             status=constants.SUBMISSION_STATUS_MAP[submission.statusDisplay],
-            language=[
-                language.verboseName
-                for language in data.languageList
-                if language.name == submission.lang
-            ][0],
+            language=language_map[submission.lang],
             name=submission.title,
             time=f"{submission.time} ago",
             memory=submission.memory,
