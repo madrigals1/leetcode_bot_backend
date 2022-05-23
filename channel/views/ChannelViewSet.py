@@ -5,7 +5,11 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from channel.models import Channel
-from channel.serializers import ChannelKeySerializer, ChannelSerializer
+from channel.serializers import (
+    ChannelKeyAndIdSerializer,
+    ChannelKeySerializer,
+    ChannelSerializer,
+)
 from meta.mixins import NestedRedirectAction
 from meta.views import CustomModelViewSet
 
@@ -37,3 +41,15 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
             return Response(data=channel_serializer.data, status=status.HTTP_200_OK)
         except Channel.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
+
+    @action(
+        methods=["get"],
+        detail=False,
+        url_path="only-keys",
+        serializer_class=ChannelKeyAndIdSerializer,
+    )
+    def only_keys(self, request, pk=None):
+        channels = Channel.objects.only("id", "chat_id", "provider")
+        serializer = ChannelKeyAndIdSerializer(channels, many=True)
+
+        return Response(data=serializer.data, status=status.HTTP_200_OK)
