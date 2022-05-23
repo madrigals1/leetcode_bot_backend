@@ -1,7 +1,11 @@
 from typing import Any
 
+from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
 from channel.models import Channel
-from channel.serializers import ChannelSerializer
+from channel.serializers import ChannelKeySerializer, ChannelSerializer
 from meta.mixins import NestedRedirectAction
 from meta.views import CustomModelViewSet
 
@@ -11,3 +15,25 @@ ChannelViewSetNR: Any = NestedRedirectAction("channel-users")
 class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
     queryset = Channel.objects.all()
     serializer_class = ChannelSerializer
+
+    @action(
+        methods=["post"],
+        detail=False,
+        url_path="find-channel",
+        serializer_class=ChannelKeySerializer,
+    )
+    def find_channel(self, request, pk=None):
+        serializer = ChannelKeySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        chat_id = serializer.data["chat_id"]
+        provider = serializer.data["provider"]
+
+        try:
+            channel = Channel.objects.get(chat_id=chat_id, provider=provider)
+            channel_serializer = ChannelSerializer(
+                channel, context={"request": request}
+            )
+            return Response(data=channel_serializer.data, status=status.HTTP_200_OK)
+        except Channel.DoesNotExist:
+            return Response(status=status.HTTP_204_NO_CONTENT)
