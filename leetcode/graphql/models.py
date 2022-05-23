@@ -325,6 +325,7 @@ class User(Picklable):
             contestData=None,
             submitStats=None,
             computed=None,
+            languageStats=None,
         )
 
 
