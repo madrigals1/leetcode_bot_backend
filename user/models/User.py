@@ -1,6 +1,6 @@
 from django.db import models
 
-from leetcode import LeetcodeService
+from leetcode.services import refresh_user
 from meta.models import BaseModel
 
 
@@ -14,8 +14,6 @@ class User(BaseModel):
 
     def save(self, *args, **kwargs):
         if not self.pk:
-            leetcode_data = LeetcodeService.get_data_from_username(self.username)
-            self.data = leetcode_data.toJSON()
-            self.solved = leetcode_data.solved
+            self = refresh_user(self, should_save=False)
 
         super().save(*args, **kwargs)

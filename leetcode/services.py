@@ -1,0 +1,14 @@
+from leetcode.graphql.service import LeetcodeService
+
+
+def refresh_user(user, index: int = 0, should_save: bool = True):
+    leetcode_data = LeetcodeService.get_data_from_username(user.username)
+
+    user.data = leetcode_data.toJSON()
+    user.solved = leetcode_data.solved
+
+    if should_save:
+        user.save()
+        print(f">>> {index} Refreshed user", user.username)
+
+    return user
