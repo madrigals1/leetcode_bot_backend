@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from . import constants
+from config import constants
+from utils.misc import only_truthy
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = constants.DJANGO_SECRET_KEY
@@ -15,37 +16,45 @@ CORS_ALLOWED_ORIGINS = constants.CORS_ALLOWED_ORIGINS
 CORS_ALLOW_METHODS = constants.CORS_ALLOW_METHODS
 
 # Application definition
-INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
-    "django.contrib.messages",
-    "django.contrib.staticfiles",
-    # Plugins
-    "rest_framework",
-    "corsheaders",
-    "django_apscheduler",
-    # Apps
-    "user",
-    "channel",
-    "subscription",
-    "scheduler",
-]
+INSTALLED_APPS = only_truthy(
+    [
+        "django.contrib.admin",
+        "django.contrib.auth",
+        "django.contrib.contenttypes",
+        "django.contrib.sessions",
+        "django.contrib.messages",
+        "django.contrib.staticfiles",
+        # Plugins
+        "rest_framework",
+        "corsheaders",
+        "django_apscheduler",
+        "debug_toolbar" if constants.ENABLE_DJANGO_DEBUG_TOOLBAR else "",
+        # Apps
+        "user",
+        "channel",
+        "subscription",
+        "scheduler",
+    ]
+)
 
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"]
 }
 
-MIDDLEWARE = [
-    "django.middleware.security.SecurityMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "django.contrib.messages.middleware.MessageMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware",
-]
+MIDDLEWARE = only_truthy(
+    [
+        "django.middleware.security.SecurityMiddleware",
+        "django.contrib.sessions.middleware.SessionMiddleware",
+        "django.middleware.common.CommonMiddleware",
+        "django.middleware.csrf.CsrfViewMiddleware",
+        "debug_toolbar.middleware.DebugToolbarMiddleware"
+        if constants.ENABLE_DJANGO_DEBUG_TOOLBAR
+        else "",
+        "django.contrib.auth.middleware.AuthenticationMiddleware",
+        "django.contrib.messages.middleware.MessageMiddleware",
+        "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    ]
+)
 
 ROOT_URLCONF = "config.urls"
 
@@ -66,6 +75,8 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
+
+INTERNAL_IPS = ["127.0.0.1"]
 
 DATABASES = {
     "default": {
