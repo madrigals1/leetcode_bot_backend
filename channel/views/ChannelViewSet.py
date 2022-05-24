@@ -95,9 +95,12 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
         serializer_class=SubscriptionTypeSerializer,
     )
     def subscribe(self, request, pk=None):
+        serializer = SubscriptionTypeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
         try:
             subscription = Subscription.objects.create(
-                channel_id=pk, type=request.data["type"]
+                channel_id=pk, type=serializer.data["type"]
             )
             serializer = SubscriptionSerializer(
                 subscription, context={"request": request}
@@ -116,9 +119,12 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
         serializer_class=SubscriptionTypeSerializer,
     )
     def unsubscribe(self, request, pk=None):
+        serializer = SubscriptionTypeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
         try:
             subscription = Subscription.objects.get(
-                channel_id=pk, type=request.data["type"]
+                channel_id=pk, type=serializer.data["type"]
             )
             subscription.delete()
 
