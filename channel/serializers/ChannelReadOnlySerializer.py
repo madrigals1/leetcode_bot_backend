@@ -1,7 +1,7 @@
-from rest_framework import serializers
-
 from subscription.serializers import SubscriptionSerializer
 
+from .ChannelSerializer import ChannelSerializer
 
-class ChannelReadOnlySerializer(serializers.ModelSerializer):
+
+class ChannelReadOnlySerializer(ChannelSerializer):
     subscriptions = SubscriptionSerializer(many=True)
