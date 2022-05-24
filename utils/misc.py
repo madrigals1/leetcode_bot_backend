@@ -1,4 +1,7 @@
-def str_to_bool(value):
+from typing import Any, List
+
+
+def str_to_bool(value: str) -> bool:
     if not value:
         return False
 
@@ -9,3 +12,13 @@ def str_to_bool(value):
         "y",
         "yes",
     ]
+
+
+def only_truthy(arr: List[Any]) -> List[Any]:
+    new_arr = []
+
+    for elem in arr:
+        if elem:
+            new_arr.append(elem)
+
+    return new_arr
