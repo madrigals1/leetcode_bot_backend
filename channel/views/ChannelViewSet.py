@@ -1,5 +1,6 @@
 from typing import Any
 
+from django.db import IntegrityError
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -13,6 +14,9 @@ from channel.serializers import (
 from leetcode.services import refresh_user
 from meta.mixins import NestedRedirectAction
 from meta.views import CustomModelViewSet
+from subscription.models.Subscription import Subscription
+from subscription.serializers import SubscriptionTypeSerializer
+from subscription.serializers.SubscriptionSerializer import SubscriptionSerializer
 
 ChannelViewSetNR: Any = NestedRedirectAction("channel-users")
 
@@ -83,3 +87,41 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
         return Response(
             data={"detail": "Channel is cleared"}, status=status.HTTP_200_OK
         )
+
+    @action(
+        methods=["post"],
+        detail=True,
+        url_path="subscribe",
+        serializer_class=SubscriptionTypeSerializer,
+    )
+    def subscribe(self, request, pk=None):
+        try:
+            subscription = Subscription.objects.create(
+                channel_id=pk, type=request.data["type"]
+            )
+            serializer = SubscriptionSerializer(
+                subscription, context={"request": request}
+            )
+
+            return Response(data=serializer.data, status=status.HTTP_200_OK)
+        except IntegrityError:
+            return Response(
+                data={"detail": "Already exists"}, status=status.HTTP_400_BAD_REQUEST
+            )
+
+    @action(
+        methods=["post"],
+        detail=True,
+        url_path="unsubscribe",
+        serializer_class=SubscriptionTypeSerializer,
+    )
+    def unsubscribe(self, request, pk=None):
+        try:
+            subscription = Subscription.objects.get(
+                channel_id=pk, type=request.data["type"]
+            )
+            subscription.delete()
+
+            return Response(data={"detail": "Unsubscribed"}, status=status.HTTP_200_OK)
+        except Subscription.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
