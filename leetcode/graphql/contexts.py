@@ -1,6 +1,5 @@
 from config import constants
-
-from .models import Context
+from leetcode.graphql.models import Context
 
 graphql_link = f"{constants.LEETCODE_URL}/graphql/"
 headers = {"Content-Type": "application/json"}

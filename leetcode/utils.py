@@ -2,8 +2,7 @@ from collections import defaultdict
 from typing import Dict, List
 
 from config import constants
-
-from .graphql.models import (
+from leetcode.graphql.models import (
     RecentSubmissionList,
     SubmissionData,
     SubmissionsCountNode,

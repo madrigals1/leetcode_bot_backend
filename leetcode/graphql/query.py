@@ -2,7 +2,7 @@ import json
 
 import requests
 
-from .contexts import Context
+from leetcode.graphql.contexts import Context
 
 
 def query(context: Context):

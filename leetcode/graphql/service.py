@@ -4,10 +4,15 @@ from leetcode.graphql.contexts import (
     get_recent_submission_list_context,
     get_user_profile_context,
 )
+from leetcode.graphql.models import (
+    Contest,
+    RecentSubmissionList,
+    User,
+    UserComputedData,
+    UserProfile,
+)
 from leetcode.graphql.query import query
 from leetcode.utils import convert_submissions, getProblemsSolved
-
-from .models import Contest, RecentSubmissionList, User, UserComputedData, UserProfile
 
 
 class LeetcodeService:
