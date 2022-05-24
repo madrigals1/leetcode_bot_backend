@@ -13,3 +13,7 @@ class Channel(BaseModel):
 
     def __str__(self):
         return f"Channel - {self.id}"
+
+    class Meta:
+        ordering = BaseModel.Meta.ordering
+        unique_together = ["chat_id", "provider"]
