@@ -220,3 +220,16 @@ class ChannelViewSet(CustomModelViewSet):
             )
         except User.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
+
+    @action(
+        methods=["get"],
+        detail=True,
+        url_path="fetch-users",
+        serializer_class=None,
+    )
+    def fetch_users(self, request, pk=None):
+        channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("user_id")
+        users = User.objects.filter(channel_users__in=channel_user_ids)
+        serializer = UserSerializer(users, many=True, context={"request": request})
+
+        return Response(data=serializer.data, status=status.HTTP_200_OK)
