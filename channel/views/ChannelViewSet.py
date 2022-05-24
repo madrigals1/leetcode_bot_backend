@@ -10,6 +10,7 @@ from channel.serializers import (
     ChannelKeySerializer,
     ChannelSerializer,
 )
+from leetcode.services import refresh_user
 from meta.mixins import NestedRedirectAction
 from meta.views import CustomModelViewSet
 
@@ -53,3 +54,19 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
         serializer = ChannelKeyAndIdSerializer(channels, many=True)
 
         return Response(data=serializer.data, status=status.HTTP_200_OK)
+
+    @action(
+        methods=["get"],
+        detail=True,
+        url_path="refresh",
+        serializer_class=ChannelKeyAndIdSerializer,
+    )
+    def refresh(self, request, pk=None):
+        channel = Channel.objects.prefetch_related("channel_users__user").get(id=pk)
+
+        for index, channel_user in enumerate(channel.channel_users.all()):
+            refresh_user(channel_user.user, index)
+
+        return Response(
+            data={"detail": "Channel is refreshed"}, status=status.HTTP_200_OK
+        )
