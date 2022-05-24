@@ -11,5 +11,6 @@ def refresh_users_from_leetcode():
     for index, user in enumerate(users):
         leetcode_data = LeetcodeService.get_data_from_username(user.username)
         user.data = leetcode_data.toJSON()
+        user.solved = leetcode_data.solved
         user.save()
         print(f"> {index + 1} refreshed user", user.username)
