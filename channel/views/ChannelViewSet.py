@@ -23,7 +23,8 @@ from subscription.models.Subscription import Subscription
 from subscription.serializers import SubscriptionTypeSerializer
 from subscription.serializers.SubscriptionSerializer import SubscriptionSerializer
 from user.models import User
-from user.serializers import UserBulkAddSerializer
+from user.serializers import UserBulkAddSerializer, UserUsernameOnlySerializer
+from user.serializers.UserSerializer import UserSerializer
 
 ChannelViewSetNR: Any = NestedRedirectAction("channel-users")
 
@@ -176,3 +177,22 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
                 )
 
         return Response(data=messages, status=status.HTTP_200_OK)
+
+    @action(
+        methods=["post"],
+        detail=True,
+        url_path="find-user",
+        serializer_class=UserUsernameOnlySerializer,
+    )
+    def find_user(self, request, pk=None):
+        serializer = UserUsernameOnlySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        username = serializer.data["username"]
+        channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("user_id")
+
+        try:
+            user = User.objects.get(username=username, id__in=channel_user_ids)
+            serializer = UserSerializer(user, context={"request": request})
+            return Response(data=serializer.data, status=status.HTTP_200_OK)
+        except User.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
