@@ -1,3 +1,4 @@
+from .UserBulkAddSerializer import UserBulkAddSerializer
 from .UserCountRequestSerializer import UserCountRequestSerializer
 from .UserCountResponseSerializer import UserCountResponseSerializer
 from .UserSerializer import UserSerializer

@@ -12,12 +12,18 @@ from channel.serializers import (
     ChannelSerializer,
 )
 from channel.serializers.ChannelReadOnlySerializer import ChannelReadOnlySerializer
+from leetcode.graphql.exceptions import (
+    LeetcodeUnknownException,
+    LeetcodeUserDoesNotExist,
+)
 from leetcode.services import refresh_user
 from meta.mixins import NestedRedirectAction
 from meta.views import CustomModelViewSet
 from subscription.models.Subscription import Subscription
 from subscription.serializers import SubscriptionTypeSerializer
 from subscription.serializers.SubscriptionSerializer import SubscriptionSerializer
+from user.models import User
+from user.serializers import UserBulkAddSerializer
 
 ChannelViewSetNR: Any = NestedRedirectAction("channel-users")
 
@@ -136,3 +142,37 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
             return Response(data={"detail": "Unsubscribed"}, status=status.HTTP_200_OK)
         except Subscription.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
+
+    @action(
+        methods=["post"],
+        detail=True,
+        url_path="bulk-add",
+        serializer_class=UserBulkAddSerializer,
+    )
+    def bulk_add(self, request, pk=None):
+        serializer = UserBulkAddSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        usernames = serializer.data["usernames"]
+        messages = []
+
+        for username in usernames:
+            try:
+                user, _ = User.objects.get_or_create(username=username)
+                ChannelUser.objects.create(user=user, channel_id=pk)
+                messages.append({"username": username, "detail": "Succesfully added."})
+            except IntegrityError:
+                messages.append(
+                    {"username": username, "error": "Username already exists."}
+                )
+            except LeetcodeUserDoesNotExist as e:
+                messages.append({"username": username, "error": e.message})
+            except LeetcodeUnknownException as e:
+                messages.append({"username": username, "error": e.message})
+            except Exception as e:
+                print(e)
+                messages.append(
+                    {"username": username, "error": "Unknown error on backend."}
+                )
+
+        return Response(data=messages, status=status.HTTP_200_OK)
