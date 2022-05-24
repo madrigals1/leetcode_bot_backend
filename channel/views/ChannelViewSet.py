@@ -11,6 +11,7 @@ from channel.serializers import (
     ChannelKeySerializer,
     ChannelSerializer,
 )
+from channel.serializers.ChannelReadOnlySerializer import ChannelReadOnlySerializer
 from leetcode.services import refresh_user
 from meta.mixins import NestedRedirectAction
 from meta.views import CustomModelViewSet
@@ -22,8 +23,12 @@ ChannelViewSetNR: Any = NestedRedirectAction("channel-users")
 
 
 class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
-    queryset = Channel.objects.all()
+    queryset = Channel.objects.prefetch_related("subscriptions")
     serializer_class = ChannelSerializer
+    serializer_classes = {
+        "list": ChannelReadOnlySerializer,
+        "retrieve": ChannelReadOnlySerializer,
+    }
 
     @action(
         methods=["post"],
