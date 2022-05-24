@@ -210,20 +210,20 @@ class ChannelViewSet(CustomModelViewSet):
         serializer = UserUsernameOnlySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         username = serializer.data["username"]
-        print(username)
-        channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("user_id")
 
         try:
-            user = User.objects.get(
-                username=username, channel_users__in=channel_user_ids
+            user = ChannelUser.objects.select_related("user").get(
+                user__username=username, channel_id=pk
             )
             user.delete()
             return Response(
-                data={"detail": f"User `{username}` was deleted."},
+                data={"detail": "success"},
                 status=status.HTTP_200_OK,
             )
-        except User.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+        except ChannelUser.DoesNotExist:
+            return Response(
+                data={"detail": "does_not_exist"}, status=status.HTTP_404_NOT_FOUND
+            )
 
     @action(
         methods=["get"],
