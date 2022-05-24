@@ -45,7 +45,7 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
     @action(
         methods=["get"],
         detail=False,
-        url_path="only-keys",
+        url_path="keys-only",
         serializer_class=ChannelKeyAndIdSerializer,
     )
     def only_keys(self, request, pk=None):
