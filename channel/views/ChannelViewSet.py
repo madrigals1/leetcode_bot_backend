@@ -17,7 +17,6 @@ from leetcode.graphql.exceptions import (
     LeetcodeUserDoesNotExist,
 )
 from leetcode.services import refresh_user
-from meta.mixins import NestedRedirectAction
 from meta.views import CustomModelViewSet
 from subscription.models.Subscription import Subscription
 from subscription.serializers import SubscriptionTypeSerializer
@@ -26,10 +25,8 @@ from user.models import User
 from user.serializers import UserBulkAddSerializer, UserUsernameOnlySerializer
 from user.serializers.UserSerializer import UserSerializer
 
-ChannelViewSetNR: Any = NestedRedirectAction("channel-users")
 
-
-class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
+class ChannelViewSet(CustomModelViewSet):
     queryset = Channel.objects.prefetch_related("subscriptions")
     serializer_class = ChannelSerializer
     serializer_classes = {

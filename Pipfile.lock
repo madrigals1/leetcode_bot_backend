@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "5434038a8f9e31cd1e5dc5f6666c777016fc739eee4df043e44febdf780af71f"
+            "sha256": "3e77ea4e78399f2c5b6441a018f51b214336b0c3352fb23508275fb08559781a"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -109,14 +109,6 @@
             ],
             "index": "pypi",
             "version": "==3.13.1"
-        },
-        "drf-nested-routers": {
-            "hashes": [
-                "sha256:01aa556b8c08608bb74fb34f6ca065a5183f2cda4dc0478192cc17a2581d71b0",
-                "sha256:996b77f3f4dfaf64569e7b8f04e3919945f90f95366838ca5b8bed9dd709d6c5"
-            ],
-            "index": "pypi",
-            "version": "==0.93.4"
         },
         "idna": {
             "hashes": [
@@ -587,7 +579,7 @@
                 "sha256:939de3e7a6161af0c887ef91b7d41a53e7c5a1ca976325f429cb46ea9bc30ecc",
                 "sha256:de526c12914f0c550d15924c62d72abc48d6fe7364aa87328337a31007fe8a4f"
             ],
-            "markers": "python_version >= '3.7'",
+            "markers": "python_version < '3.11'",
             "version": "==2.0.1"
         },
         "types-markdown": {
@@ -630,7 +622,7 @@
                 "sha256:6657594ee297170d19f67d55c05852a874e7eb634f4f753dbd667855e07c1708",
                 "sha256:f1c24655a0da0d1b67f07e17a5e6b2a105894e6824b92096378bb3668ef02376"
             ],
-            "markers": "python_version >= '3.7'",
+            "markers": "python_version < '3.10'",
             "version": "==4.2.0"
         },
         "uritemplate": {
