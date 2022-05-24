@@ -1,3 +1,4 @@
+from leetcode.graphql.exceptions import LeetcodeUserDoesNotExist
 from leetcode.services import refresh_user
 
 
@@ -7,4 +8,7 @@ def refresh_users_from_leetcode():
     users = User.objects.only("username").order_by("created_at")
 
     for index, user in enumerate(users):
-        user = refresh_user(user, index)
+        try:
+            user = refresh_user(user, index)
+        except LeetcodeUserDoesNotExist:
+            continue
