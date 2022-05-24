@@ -76,7 +76,7 @@ class ChannelViewSet(CustomModelViewSet):
     )
     def refresh(self, request, pk=None):
         channel = Channel.objects.prefetch_related("channel_users__user").get(id=pk)
-    
+
         for index, channel_user in enumerate(channel.channel_users.all()):
             try:
                 refresh_user(channel_user.user, index)
@@ -161,20 +161,21 @@ class ChannelViewSet(CustomModelViewSet):
             try:
                 user, _ = User.objects.get_or_create(username=username)
                 ChannelUser.objects.create(user=user, channel_id=pk)
-                messages.append({"username": username, "detail": "Succesfully added."})
+                messages.append({"username": username, "detail": "success"})
             except IntegrityError:
-                messages.append(
-                    {"username": username, "error": "Username already exists."}
-                )
+                messages.append({"username": username, "detail": "already_exists"})
             except LeetcodeUserDoesNotExist as e:
-                messages.append({"username": username, "error": e.message})
+                messages.append(
+                    {"username": username, "detail": "leetcode_not_found_username"}
+                )
             except LeetcodeUnknownException as e:
-                messages.append({"username": username, "error": e.message})
-            except Exception as e:
                 print(e)
                 messages.append(
-                    {"username": username, "error": "Unknown error on backend."}
+                    {"username": username, "detail": "leetcode_unknown_error"}
                 )
+            except Exception as e:
+                print(e)
+                messages.append({"username": username, "error": "unknown_error"})
 
         return Response(data=messages, status=status.HTTP_200_OK)
 
