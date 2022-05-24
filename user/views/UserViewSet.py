@@ -14,7 +14,7 @@ from user.serializers import (
 
 
 class UserViewSet(CustomModelViewSet):
-    queryset = User.objects.all()
+    queryset = User.objects.order_by("-solved")
     serializer_class = UserSerializer
 
     @action(

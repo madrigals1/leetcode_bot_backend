@@ -4,7 +4,9 @@ from meta.views import CustomModelViewSet
 
 
 class ChannelUserViewSet(CustomModelViewSet):
-    queryset = ChannelUser.objects.select_related("channel", "user")
+    queryset = ChannelUser.objects.select_related("channel", "user").order_by(
+        "-user__solved"
+    )
     serializer_class = ChannelUserSerializer
     serializer_classes = {
         "list": ChannelUserReadOnlySerializer,
