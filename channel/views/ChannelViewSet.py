@@ -191,8 +191,35 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
         channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("user_id")
 
         try:
-            user = User.objects.get(username=username, id__in=channel_user_ids)
+            user = User.objects.get(
+                username=username, channel_users__in=channel_user_ids
+            )
             serializer = UserSerializer(user, context={"request": request})
             return Response(data=serializer.data, status=status.HTTP_200_OK)
+        except User.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+    @action(
+        methods=["post"],
+        detail=True,
+        url_path="delete-user",
+        serializer_class=UserUsernameOnlySerializer,
+    )
+    def delete_user(self, request, pk=None):
+        serializer = UserUsernameOnlySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        username = serializer.data["username"]
+        print(username)
+        channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("user_id")
+
+        try:
+            user = User.objects.get(
+                username=username, channel_users__in=channel_user_ids
+            )
+            user.delete()
+            return Response(
+                data={"detail": f"User `{username}` was deleted."},
+                status=status.HTTP_200_OK,
+            )
         except User.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
