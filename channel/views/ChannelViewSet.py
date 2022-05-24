@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from channel.models import Channel
+from channel.models import Channel, ChannelUser
 from channel.serializers import (
     ChannelKeyAndIdSerializer,
     ChannelKeySerializer,
@@ -59,7 +59,7 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
         methods=["get"],
         detail=True,
         url_path="refresh",
-        serializer_class=ChannelKeyAndIdSerializer,
+        serializer_class=None,
     )
     def refresh(self, request, pk=None):
         channel = Channel.objects.prefetch_related("channel_users__user").get(id=pk)
@@ -69,4 +69,17 @@ class ChannelViewSet(ChannelViewSetNR, CustomModelViewSet):
 
         return Response(
             data={"detail": "Channel is refreshed"}, status=status.HTTP_200_OK
+        )
+
+    @action(
+        methods=["get"],
+        detail=True,
+        url_path="clear",
+        serializer_class=None,
+    )
+    def clear(self, request, pk=None):
+        ChannelUser.objects.filter(channel_id=pk).delete()
+
+        return Response(
+            data={"detail": "Channel is cleared"}, status=status.HTTP_200_OK
         )
