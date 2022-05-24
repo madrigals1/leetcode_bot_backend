@@ -163,19 +163,19 @@ class ChannelViewSet(CustomModelViewSet):
                 ChannelUser.objects.create(user=user, channel_id=pk)
                 messages.append({"username": username, "detail": "success"})
             except IntegrityError:
-                messages.append({"username": username, "detail": "already_exists"})
+                messages.append({"username": username, "detail": "alreadyExists"})
             except LeetcodeUserDoesNotExist as e:
                 messages.append(
-                    {"username": username, "detail": "leetcode_not_found_username"}
+                    {"username": username, "detail": "leetcodeNotFoundUsername"}
                 )
             except LeetcodeUnknownException as e:
                 print(e)
                 messages.append(
-                    {"username": username, "detail": "leetcode_unknown_error"}
+                    {"username": username, "detail": "leetcodeUnknownError"}
                 )
             except Exception as e:
                 print(e)
-                messages.append({"username": username, "error": "unknown_error"})
+                messages.append({"username": username, "error": "unknownError"})
 
         return Response(data=messages, status=status.HTTP_200_OK)
 
@@ -217,12 +217,13 @@ class ChannelViewSet(CustomModelViewSet):
             )
             user.delete()
             return Response(
-                data={"detail": "success"},
+                data={"username": username, "detail": "success"},
                 status=status.HTTP_200_OK,
             )
         except ChannelUser.DoesNotExist:
             return Response(
-                data={"detail": "does_not_exist"}, status=status.HTTP_404_NOT_FOUND
+                data={"username": username, "detail": "does_not_exist"},
+                status=status.HTTP_404_NOT_FOUND,
             )
 
     @action(
