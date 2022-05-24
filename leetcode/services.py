@@ -9,6 +9,6 @@ def refresh_user(user, index: int = 0, should_save: bool = True):
 
     if should_save:
         user.save()
-        print(f">>> {index} Refreshed user", user.username)
+        print(f">>> {index + 1} Refreshed user", user.username)
 
     return user
