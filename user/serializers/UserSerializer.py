@@ -6,4 +6,13 @@ from user.models import User
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "url", "username", "solved", "data", "created_at", "updated_at"]
+        fields = [
+            "id",
+            "url",
+            "username",
+            "solved",
+            "solved_cml",
+            "data",
+            "created_at",
+            "updated_at",
+        ]
