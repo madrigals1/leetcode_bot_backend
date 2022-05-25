@@ -1,8 +1,10 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
 from config import constants
 from config.router import router as default_router
+from scheduler import scheduler
 from utils.misc import only_truthy
 
 urlpatterns = only_truthy(
@@ -18,3 +20,6 @@ urlpatterns = only_truthy(
         else "",
     ]
 )
+
+if settings.SCHEDULER_IS_ACTIVE:
+    scheduler.start_jobs()
