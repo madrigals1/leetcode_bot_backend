@@ -45,10 +45,9 @@ def calculateCml(
 def getProblemsSolved(
     submissions: List[SubmissionsCountNode],
 ) -> UserProblemsSolvedData:
-    problem_count_by_difficulty: Dict[str, int] = defaultdict(int)
-
-    for submission in submissions:
-        problem_count_by_difficulty[submission.difficulty] += 1
+    problem_count_by_difficulty = {
+        submission.difficulty: submission.count for submission in submissions
+    }
 
     cumulative_solved_count = calculateCml(
         problem_count_by_difficulty["Easy"],
@@ -60,6 +59,6 @@ def getProblemsSolved(
         easy=problem_count_by_difficulty["Easy"],
         medium=problem_count_by_difficulty["Medium"],
         hard=problem_count_by_difficulty["Hard"],
-        all=len(submissions),
+        all=problem_count_by_difficulty["All"],
         cumulative=cumulative_solved_count,
     )
