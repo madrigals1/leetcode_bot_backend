@@ -233,9 +233,10 @@ class ChannelViewSet(CustomModelViewSet):
         serializer_class=None,
     )
     def fetch_users(self, request, pk=None):
+        ordering = request.query_params.get("ordering", "-solved")
         channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("user_id")
         users = User.objects.filter(channel_users__in=channel_user_ids).order_by(
-            "-solved"
+            ordering
         )
         serializer = UserSerializer(users, many=True, context={"request": request})
 
