@@ -8,6 +8,7 @@ class User(BaseModel):
     username = models.CharField(max_length=100, blank=False, null=False, unique=True)
     data = models.JSONField(default=dict)
     solved = models.IntegerField(default=0)
+    solved_cml = models.FloatField(default=0)
 
     def __str__(self):
         return f"User - {self.id}"

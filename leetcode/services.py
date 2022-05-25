@@ -6,6 +6,7 @@ def refresh_user(user, index: int = 0, should_save: bool = True):
 
     user.data = leetcode_data.toJSON()
     user.solved = leetcode_data.solved
+    user.solved_cml = leetcode_data.computed.problemsSolved.cumulative
 
     if should_save:
         user.save()
