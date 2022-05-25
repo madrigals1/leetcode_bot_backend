@@ -28,6 +28,7 @@ INSTALLED_APPS = only_truthy(
         "rest_framework",
         "corsheaders",
         "django_apscheduler",
+        "django_filters",
         "debug_toolbar" if constants.ENABLE_DJANGO_DEBUG_TOOLBAR else "",
         # Apps
         "user",
@@ -38,7 +39,8 @@ INSTALLED_APPS = only_truthy(
 )
 
 REST_FRAMEWORK = {
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"]
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
 }
 
 MIDDLEWARE = only_truthy(
