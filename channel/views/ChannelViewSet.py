@@ -1,5 +1,3 @@
-from typing import Any
-
 from django.db import IntegrityError
 from rest_framework import status
 from rest_framework.decorators import action
@@ -234,7 +232,7 @@ class ChannelViewSet(CustomModelViewSet):
     )
     def fetch_users(self, request, pk=None):
         ordering = request.query_params.get("ordering", "-solved")
-        channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("user_id")
+        channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("id")
         users = User.objects.filter(channel_users__in=channel_user_ids).order_by(
             ordering
         )
