@@ -1,4 +1,5 @@
 from .SubscriptionSerializer import SubscriptionSerializer
+from .SubscriptionTypeAndChannelSerializer import SubscriptionTypeAndChannelSerializer
 from .SubscriptionTypeSerializer import SubscriptionTypeSerializer
 
 if True:
