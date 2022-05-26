@@ -239,3 +239,14 @@ class ChannelViewSet(CustomModelViewSet):
         serializer = UserSerializer(users, many=True, context={"request": request})
 
         return Response(data=serializer.data, status=status.HTTP_200_OK)
+
+    @action(
+        methods=["get"],
+        detail=True,
+        url_path="user-count",
+        serializer_class=None,
+    )
+    def user_count(self, request, pk=None):
+        channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("id")
+        user_count = User.objects.filter(channel_users__in=channel_user_ids).count()
+        return Response(data={"user_count": user_count}, status=status.HTTP_200_OK)
