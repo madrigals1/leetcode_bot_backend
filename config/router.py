@@ -1,6 +1,7 @@
 from rest_framework import routers
 
 from channel import views as channel_views
+from contest import views as contest_views
 from subscription import views as subscription_views
 from user import views as user_views
 
@@ -28,4 +29,15 @@ router.register(
 router.register(r"channels", channel_views.ChannelViewSet, basename="channel")
 router.register(
     r"channel-users", channel_views.ChannelUserViewSet, basename="channeluser"
+)
+
+# --------------------------------------------------------------------------------------
+# contest
+# --------------------------------------------------------------------------------------
+
+router.register(r"contests", contest_views.ContestViewSet, basename="contest")
+router.register(
+    r"contest-notifications",
+    contest_views.ContestNotificationViewSet,
+    basename="contestnotification",
 )
