@@ -26,12 +26,12 @@ class Contest(BaseModel):
         unique_together = ("name", "start_time")
 
 
-class ContestNofication(BaseModel):
+class ContestNotification(BaseModel):
     contest = models.ForeignKey(
         "contest.Contest", on_delete=models.CASCADE, related_name="notifications"
     )
-    channel = models.ForeignKey(
-        "channel.Channel",
+    subscription = models.ForeignKey(
+        "subscription.Subscription",
         on_delete=models.CASCADE,
         related_name="contest_notifications",
     )
@@ -42,4 +42,4 @@ class ContestNofication(BaseModel):
 
     class Meta:
         ordering = BaseModel.Meta.ordering
-        unique_together = ("contest", "channel")
+        unique_together = ("contest", "subscription")
