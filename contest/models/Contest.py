@@ -6,7 +6,7 @@ from meta.models import BaseModel
 
 class Contest(BaseModel):
     name = models.CharField(max_length=255, blank=False, null=False)
-    url = models.URLField(max_length=1023, blank=False, null=False)
+    contest_url = models.URLField(max_length=1023, blank=False, null=False)
     start_time = models.DateTimeField(blank=False, null=False)
     end_time = models.DateTimeField(blank=False, null=False)
     duration = models.FloatField(default=0)

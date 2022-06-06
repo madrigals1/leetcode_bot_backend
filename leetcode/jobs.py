@@ -54,7 +54,7 @@ def refresh_kontests():
             name=name,
             start_time=start_time,
             defaults={
-                "url": contest_data["url"],
+                "contest_url": contest_data["url"],
                 "end_time": end_time,
                 "duration": contest_data["duration"],
                 "site": contest_data["site"],

@@ -4,8 +4,6 @@ from contest.models import ContestNotification
 
 
 class ContestNotificationSerializer(serializers.ModelSerializer):
-    contest_url = serializers.CharField(source="url")
-
     class Meta:
         model = ContestNotification
         fields = [
