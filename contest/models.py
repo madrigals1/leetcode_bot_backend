@@ -24,3 +24,22 @@ class Contest(BaseModel):
     class Meta:
         ordering = BaseModel.Meta.ordering
         unique_together = ("name", "start_time")
+
+
+class ContestNofication(BaseModel):
+    contest = models.ForeignKey(
+        "contest.Contest", on_delete=models.CASCADE, related_name="notifications"
+    )
+    channel = models.ForeignKey(
+        "channel.Channel",
+        on_delete=models.CASCADE,
+        related_name="contest_notifications",
+    )
+    is_notified = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"ContestNotification - {self.id}"
+
+    class Meta:
+        ordering = BaseModel.Meta.ordering
+        unique_together = ("contest", "channel")
