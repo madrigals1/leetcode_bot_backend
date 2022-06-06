@@ -9,7 +9,7 @@ class Contest(BaseModel):
     url = models.URLField(max_length=1023, blank=False, null=False)
     start_time = models.DateTimeField(blank=False, null=False)
     end_time = models.DateTimeField(blank=False, null=False)
-    duration = models.IntegerField(default=0)
+    duration = models.FloatField(default=0)
     site = models.CharField(max_length=255, choices=types.CONTEST__SITES)
     in_24_hours = models.BooleanField(default=False)
     status = models.CharField(
