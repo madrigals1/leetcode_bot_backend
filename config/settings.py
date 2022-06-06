@@ -35,6 +35,7 @@ INSTALLED_APPS = only_truthy(
         "channel",
         "subscription",
         "scheduler",
+        "contest",
     ]
 )
 
