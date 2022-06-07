@@ -35,8 +35,8 @@ LEETCODE_REFRESH_TIME_IN_MINUTES = int(
 
 # Kontests
 KONTESTS_URL = os.getenv("KONTEST_URL", "https://kontests.net/api/v1")
-LAST_X_MINUTES_TO_SHOW_CONTESTS = int(
-    os.getenv("LAST_X_MINUTES_TO_SHOW_CONTESTS", "1440")
+NEAREST_X_MINUTES_TO_SHOW_CONTESTS = int(
+    os.getenv("NEAREST_X_MINUTES_TO_SHOW_CONTESTS", "1440")
 )
 
 # Emoji
