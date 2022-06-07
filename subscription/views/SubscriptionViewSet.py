@@ -11,9 +11,6 @@ from subscription.serializers import (
     SubscriptionSerializer,
     SubscriptionTypeAndChannelSerializer,
 )
-from subscription.serializers.SubscriptionTypeSerializer import (
-    SubscriptionTypeSerializer,
-)
 
 
 class SubscriptionViewSet(CustomModelViewSet):
