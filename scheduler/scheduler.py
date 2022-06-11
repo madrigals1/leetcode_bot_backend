@@ -1,10 +1,9 @@
-from datetime import datetime
-
-import pytz
 from apscheduler.schedulers.background import BackgroundScheduler
+from django.utils import timezone
 from django_apscheduler.jobstores import DjangoJobStore
 
 from config import constants
+from contest.jobs import notify_nearest_contests
 from leetcode.jobs import refresh_kontests, refresh_users_from_leetcode
 
 
@@ -14,6 +13,7 @@ def start_jobs():
 
     _15_minute_timer = {"month": "*", "day": "*", "hour": "*", "minute": "*/15"}
     _1_hour_timer = {"month": "*", "day": "*", "hour": "*/1"}
+    _1_minute_timer = {"month": "*", "day": "*", "hour": "*", "minute": "*/1"}
 
     refresh_users_from_leetcode_kwargs = {
         "func": refresh_users_from_leetcode,
@@ -31,13 +31,23 @@ def start_jobs():
         "replace_existing": True,
     }
 
+    notify_nearest_contests_kwargs = {
+        "func": notify_nearest_contests,
+        "trigger": "cron",
+        **_1_minute_timer,
+        "id": "notify_nearest_contests",
+        "replace_existing": True,
+    }
+
     if constants.SCHEDULER_RUN_IMMEDIATE:
-        refresh_users_from_leetcode_kwargs["next_run_time"] = datetime.now(tz=pytz.UTC)
-        refresh_kontests_kwargs["next_run_time"] = datetime.now(tz=pytz.UTC)
+        refresh_users_from_leetcode_kwargs["next_run_time"] = timezone.now()
+        refresh_kontests_kwargs["next_run_time"] = timezone.now()
+        notify_nearest_contests_kwargs["next_run_time"] = timezone.now()
 
     # Add tasks to Scheduler
     scheduler.add_job(**refresh_users_from_leetcode_kwargs)
     scheduler.add_job(**refresh_kontests_kwargs)
+    scheduler.add_job(**notify_nearest_contests_kwargs)
 
     # And finally start.
     scheduler.start()
