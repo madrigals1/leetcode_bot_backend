@@ -1,6 +1,5 @@
 from django.db import models
 
-from contest import types
 from meta.models import BaseModel
 
 
