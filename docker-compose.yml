@@ -21,8 +21,9 @@ services:
 
 networks:
   https:
-    external:
-      name: ${HTTPS_NETWORK}
+    name: ${HTTPS_NETWORK}
+    external: true
+      
   database:
-    external:
-      name: ${DATABASE_NETWORK}
+    name: ${DATABASE_NETWORK}
+    external: true      
