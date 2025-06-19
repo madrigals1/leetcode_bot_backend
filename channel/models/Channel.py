@@ -4,7 +4,7 @@ from meta.models import BaseModel
 
 
 class Channel(BaseModel):
-    chat_id = models.CharField(max_length=255, blank=False, null=False)
+    chat_id = models.CharField(max_length=255, blank=False, null=False, unique=True)
     user_limit = models.IntegerField(default=30)
 
     def __str__(self):
