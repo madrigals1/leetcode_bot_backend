@@ -1,5 +1,5 @@
 from datetime import timedelta
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from django.utils import timezone
 
@@ -8,9 +8,9 @@ from contest.models import ContestNotification
 
 
 def get_closest_contest_notifications(
-    nearest_x_minutes: int = None,
-    is_notified: bool = None,
-    channel_id: int = None,
+    nearest_x_minutes: Optional[int] = None,
+    is_notified: Optional[bool] = None,
+    channel_id: Optional[int] = None,
 ):
     if nearest_x_minutes is None:
         nearest_x_minutes = constants.NEAREST_X_MINUTES_TO_SHOW_CONTESTS

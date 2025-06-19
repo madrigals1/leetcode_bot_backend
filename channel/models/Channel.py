@@ -12,7 +12,7 @@ class Channel(BaseModel):
     user_limit = models.IntegerField(default=30)
 
     def __str__(self):
-        return f"Channel - {self.id}"
+        return f"Channel - {self.id}"  # type: ignore[attr-defined]
 
     class Meta:
         ordering = BaseModel.Meta.ordering

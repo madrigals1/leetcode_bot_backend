@@ -19,7 +19,7 @@ class Contest(BaseModel):
     )
 
     def __str__(self):
-        return f"Contest - {self.id}"
+        return f"Contest - {self.id}"  # type: ignore[attr-defined]
 
     class Meta:
         ordering = BaseModel.Meta.ordering

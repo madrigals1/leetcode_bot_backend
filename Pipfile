@@ -5,6 +5,7 @@ name = "pypi"
 
 [scripts]
 lint = "bash -c 'isort . && black . && mypy .'"
+start = "python manage.py runserver"
 
 [packages]
 djangorestframework = "3.13.1"

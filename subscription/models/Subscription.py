@@ -14,7 +14,7 @@ class Subscription(BaseModel):
     type = models.CharField(max_length=255, choices=types.SUBSCRIPTION__TYPES)
 
     def __str__(self):
-        return f"Subscription - {self.id}"
+        return f"Subscription - {self.id}"  # type: ignore[attr-defined]
 
     class Meta:
         ordering = BaseModel.Meta.ordering

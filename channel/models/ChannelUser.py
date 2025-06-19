@@ -15,7 +15,7 @@ class ChannelUser(BaseModel):
     )
 
     def __str__(self):
-        return f"ChannelUser - {self.id}"
+        return f"ChannelUser - {self.id}" # type: ignore[attr-defined]
 
     class Meta:
         ordering = BaseModel.Meta.ordering

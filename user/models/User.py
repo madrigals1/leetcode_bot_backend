@@ -11,7 +11,7 @@ class User(BaseModel):
     solved_cml = models.FloatField(default=0)
 
     def __str__(self):
-        return f"User - {self.id}"
+        return f"User - {self.id}"  # type: ignore[attr-defined]
 
     def save(self, *args, **kwargs):
         if not self.pk:
