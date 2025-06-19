@@ -5,9 +5,8 @@ from subscription.serializers import SubscriptionSerializer
 from .ChannelSerializer import ChannelSerializer
 
 
-class ChannelReadOnlySerializer(serializers.ModelSerializer):
+class ChannelReadOnlySerializer(ChannelSerializer):
     subscriptions = SubscriptionSerializer(many=True)
 
     class Meta:
-        model = ChannelSerializer.Meta.model
         fields = ChannelSerializer.Meta.fields + ["subscriptions"]
