@@ -4,7 +4,7 @@ from channel.models import Channel, ChannelUser
 
 
 class ChannelAdmin(admin.ModelAdmin):
-    list_display = ["id", "chat_id", "provider", "user_limit"]
+    list_display = ["id", "chat_id", "user_limit"]
 
 
 class ChannelUserAdmin(admin.ModelAdmin):

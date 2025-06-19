@@ -12,18 +12,6 @@ from channel.models import Channel, ChannelUser
 from user.models import User
 
 
-def convert_provider_to_type(provider_as_int):
-    provider_map = {
-        1: types.CHANNEL__PROVIDER__TELEGRAM,
-        2: types.CHANNEL__PROVIDER__DISCORD,
-        3: types.CHANNEL__PROVIDER__SLACK,
-        4: types.CHANNEL__PROVIDER__MOCKBOT,
-        5: types.CHANNEL__PROVIDER__RANDOM,
-    }
-
-    return provider_map[provider_as_int]
-
-
 def convert_date(dayjs_date):
     if "+" in dayjs_date:
         dayjs_date = dayjs_date.split("+")[0]
@@ -69,7 +57,6 @@ def migrate_channels():
             id=id,
             defaults={
                 "chat_id": channel_data["chat_id"],
-                "provider": convert_provider_to_type(int(channel_data["provider"])),
                 "user_limit": int(channel_data["user_limit"]),
                 "created_at": convert_date(channel_data["createdAt"]),
                 "updated_at": convert_date(channel_data["updatedAt"]),

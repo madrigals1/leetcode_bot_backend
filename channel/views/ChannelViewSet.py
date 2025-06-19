@@ -43,10 +43,9 @@ class ChannelViewSet(CustomModelViewSet):
         serializer.is_valid(raise_exception=True)
 
         chat_id = serializer.data["chat_id"]
-        provider = serializer.data["provider"]
 
         try:
-            channel = Channel.objects.get(chat_id=chat_id, provider=provider)
+            channel = Channel.objects.get(chat_id=chat_id)
             channel_serializer = ChannelSerializer(
                 channel, context={"request": request}
             )
@@ -61,7 +60,7 @@ class ChannelViewSet(CustomModelViewSet):
         serializer_class=ChannelKeyAndIdSerializer,
     )
     def only_keys(self, request, pk=None):
-        channels = Channel.objects.only("id", "chat_id", "provider")
+        channels = Channel.objects.only("id", "chat_id")
         serializer = ChannelKeyAndIdSerializer(channels, many=True)
 
         return Response(data=serializer.data, status=status.HTTP_200_OK)
