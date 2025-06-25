@@ -9,4 +9,5 @@ class ChannelReadOnlySerializer(ChannelSerializer):
     subscriptions = SubscriptionSerializer(many=True)
 
     class Meta:
+        model = ChannelSerializer.Meta.model
         fields = ChannelSerializer.Meta.fields + ["subscriptions"]
