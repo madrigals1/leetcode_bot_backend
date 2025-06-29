@@ -1,10 +1,10 @@
-from django.core.validators import RegexValidator
 from django.db import models
 from django.http import Http404
 
 from leetcode.graphql.exceptions import LeetcodeUserDoesNotExist
 from leetcode.services import refresh_user
 from meta.models import BaseModel
+from user.validators import USERNAME_VALIDATOR
 
 
 class User(BaseModel):
@@ -13,12 +13,7 @@ class User(BaseModel):
         blank=False,
         null=False,
         unique=True,
-        validators=[
-            RegexValidator(
-                regex=r"^[a-zA-Z0-9_-]+$",
-                message="Username can only contain letters, numbers, hyphens and underscores",
-            )
-        ],
+        validators=[USERNAME_VALIDATOR],
     )
     data = models.JSONField(default=dict)
     solved = models.IntegerField(default=0)
