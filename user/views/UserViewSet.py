@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -48,4 +49,27 @@ class UserViewSet(CustomModelViewSet):
     def username_only(self, request, pk=None):
         usernames = User.objects.only("username", "id")
         serializer = UserUsernameOnlySerializer(usernames, many=True)
+        return Response(data=serializer.data, status=status.HTTP_200_OK)
+
+    @action(
+        methods=["post"],
+        detail=False,
+        url_path="by-username",
+        serializer_class=UserUsernameOnlySerializer,
+    )
+    def by_username(self, request, pk=None):
+        serializer = UserUsernameOnlySerializer(
+            data=request.data, context={"request": request}
+        )
+        serializer.is_valid(raise_exception=True)
+
+        username = serializer.data.get("username")
+        if not username:
+            return Response(
+                {"error": "username parameter is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = get_object_or_404(User, username=username)
+        serializer = UserSerializer(user, context={"request": request})
         return Response(data=serializer.data, status=status.HTTP_200_OK)
