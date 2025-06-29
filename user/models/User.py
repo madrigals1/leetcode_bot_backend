@@ -1,3 +1,4 @@
+from django.core.validators import RegexValidator
 from django.db import models
 from django.http import Http404
 
@@ -7,7 +8,18 @@ from meta.models import BaseModel
 
 
 class User(BaseModel):
-    username = models.CharField(max_length=100, blank=False, null=False, unique=True)
+    username = models.CharField(
+        max_length=30,
+        blank=False,
+        null=False,
+        unique=True,
+        validators=[
+            RegexValidator(
+                regex=r"^[a-zA-Z0-9_-]+$",
+                message="Username can only contain letters, numbers, hyphens and underscores",
+            )
+        ],
+    )
     data = models.JSONField(default=dict)
     solved = models.IntegerField(default=0)
     solved_cml = models.FloatField(default=0)
