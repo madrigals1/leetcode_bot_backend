@@ -1,6 +1,6 @@
-from rest_framework import serializers
+from user.serializers import UserSerializer
 
 
-class UserUsernameOnlySerializer(serializers.Serializer):
-    id = serializers.IntegerField(required=False)
-    username = serializers.CharField()
+class UserUsernameOnlySerializer(UserSerializer):
+    class Meta(UserSerializer.Meta):
+        fields = ["username"]
