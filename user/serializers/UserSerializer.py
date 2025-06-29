@@ -16,3 +16,12 @@ class UserSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+        read_only_fields = [
+            "id",
+            "url",
+            "solved",
+            "solved_cml",
+            "data",
+            "created_at",
+            "updated_at",
+        ]
