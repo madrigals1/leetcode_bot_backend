@@ -10,6 +10,7 @@ from user.serializers import (
     UserCountRequestSerializer,
     UserCountResponseSerializer,
     UserSerializer,
+    UserUpdateSerializer,
     UserUsernameOnlySerializer,
 )
 
@@ -17,6 +18,31 @@ from user.serializers import (
 class UserViewSet(CustomModelViewSet):
     queryset = User.objects.order_by("-solved")
     serializer_class = UserSerializer
+
+    def get_serializer_class(self):
+        """
+        Use UserUpdateSerializer for PATCH and PUT methods.
+        Use UserSerializer for all other methods.
+        """
+        if self.action in ["update", "partial_update"]:
+            return UserUpdateSerializer
+        return UserSerializer
+
+    def get_object(self):
+        """
+        Override to support both ID and username lookups.
+        If pk is numeric, treat as ID. Otherwise, treat as username.
+        """
+
+        pk = self.kwargs.get("pk")
+
+        # Check if pk is numeric (ID) or string (username)
+        if pk and pk.isdigit():
+            # Use ID lookup
+            return super().get_object()
+        else:
+            # Use username lookup
+            return get_object_or_404(User, username=pk)
 
     @action(
         methods=["post"],
