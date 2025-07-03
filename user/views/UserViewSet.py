@@ -1,3 +1,5 @@
+from django.db.models import F, Window
+from django.db.models.functions import RowNumber
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
@@ -81,11 +83,23 @@ class UserViewSet(CustomModelViewSet):
     def rating(self, request):
         """
         Get all users sorted by solved count in descending order.
-        Returns only username and solved fields with pagination.
+        Returns placement, username and solved fields with pagination.
         """
-        # Get all users ordered by solved count (descending)
+        # Get all users ordered by solved count (descending) with placement
         # Only fetch username and solved fields for optimization
-        users = User.objects.only("username", "solved").order_by("-solved")
+        users = (
+            User.objects.only("username", "solved")
+            .annotate(
+                placement=Window(
+                    expression=RowNumber(),
+                    order_by=[
+                        F("solved").desc(),
+                        F("username"),
+                    ],  # Secondary sort by username for consistent ordering
+                )
+            )
+            .order_by("-solved", "username")
+        )
 
         # Apply pagination
         page = self.paginate_queryset(users)

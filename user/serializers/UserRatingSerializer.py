@@ -4,6 +4,8 @@ from user.models import User
 
 
 class UserRatingSerializer(serializers.ModelSerializer):
+    placement = serializers.IntegerField(read_only=True)
+
     class Meta:
         model = User
-        fields = ["username", "solved"]
+        fields = ["placement", "username", "solved"]
