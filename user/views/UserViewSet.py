@@ -93,14 +93,3 @@ class UserViewSet(CustomModelViewSet):
         serializer.is_valid(raise_exception=True)
 
         return Response(data=serializer.data, status=status.HTTP_200_OK)
-
-    @action(
-        methods=["get"],
-        detail=False,
-        url_path="username-only",
-        serializer_class=UserUsernameOnlySerializer,
-    )
-    def username_only(self, request, pk=None):
-        usernames = User.objects.only("username", "id")
-        serializer = UserUsernameOnlySerializer(usernames, many=True)
-        return Response(data=serializer.data, status=status.HTTP_200_OK)
