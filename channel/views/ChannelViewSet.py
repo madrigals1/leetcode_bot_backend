@@ -60,7 +60,7 @@ class ChannelViewSet(CustomModelViewSet):
         serializer_class=ChannelKeyAndIdSerializer,
     )
     def only_keys(self, request, pk=None):
-        channels = Channel.objects.only("id", "chat_id")
+        channels = Channel.objects.only("chat_id")
         serializer = ChannelKeyAndIdSerializer(channels, many=True)
 
         return Response(data=serializer.data, status=status.HTTP_200_OK)
@@ -72,7 +72,7 @@ class ChannelViewSet(CustomModelViewSet):
         serializer_class=None,
     )
     def refresh(self, request, pk=None):
-        channel = Channel.objects.prefetch_related("channel_users__user").get(id=pk)
+        channel = Channel.objects.prefetch_related("channel_users__user").get(pk=pk)
 
         for index, channel_user in enumerate(channel.channel_users.all()):
             try:
