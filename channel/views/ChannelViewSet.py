@@ -27,6 +27,7 @@ from user.serializers.UserSerializer import UserSerializer
 class ChannelViewSet(CustomModelViewSet):
     queryset = Channel.objects.prefetch_related("subscriptions")
     serializer_class = ChannelSerializer
+    lookup_field = "chat_id"
     serializer_classes = {
         "list": ChannelReadOnlySerializer,
         "retrieve": ChannelReadOnlySerializer,
@@ -60,7 +61,7 @@ class ChannelViewSet(CustomModelViewSet):
         serializer_class=ChannelKeyAndIdSerializer,
     )
     def only_keys(self, request, pk=None):
-        channels = Channel.objects.only("chat_id")
+        channels = Channel.objects.only("id", "chat_id")
         serializer = ChannelKeyAndIdSerializer(channels, many=True)
 
         return Response(data=serializer.data, status=status.HTTP_200_OK)
@@ -72,7 +73,9 @@ class ChannelViewSet(CustomModelViewSet):
         serializer_class=None,
     )
     def refresh(self, request, pk=None):
-        channel = Channel.objects.prefetch_related("channel_users__user").get(pk=pk)
+        channel = Channel.objects.prefetch_related("channel_users__user").get(
+            chat_id=pk
+        )
 
         for index, channel_user in enumerate(channel.channel_users.all()):
             try:
@@ -91,7 +94,7 @@ class ChannelViewSet(CustomModelViewSet):
         serializer_class=None,
     )
     def clear(self, request, pk=None):
-        ChannelUser.objects.filter(channel_id=pk).delete()
+        ChannelUser.objects.filter(channel__chat_id=pk).delete()
 
         return Response(
             data={"detail": "Channel is cleared"}, status=status.HTTP_200_OK
@@ -108,8 +111,9 @@ class ChannelViewSet(CustomModelViewSet):
         serializer.is_valid(raise_exception=True)
 
         try:
+            channel = Channel.objects.get(chat_id=pk)
             subscription = Subscription.objects.create(
-                channel_id=pk, type=serializer.data["type"]
+                channel_id=channel.id, type=serializer.data["type"]
             )
             serializer = SubscriptionSerializer(
                 subscription, context={"request": request}
@@ -132,8 +136,9 @@ class ChannelViewSet(CustomModelViewSet):
         serializer.is_valid(raise_exception=True)
 
         try:
+            channel = Channel.objects.get(chat_id=pk)
             subscription = Subscription.objects.get(
-                channel_id=pk, type=serializer.data["type"]
+                channel_id=channel.id, type=serializer.data["type"]
             )
             subscription.delete()
 
@@ -153,11 +158,12 @@ class ChannelViewSet(CustomModelViewSet):
 
         usernames = serializer.data["usernames"]
         messages = []
+        channel = Channel.objects.get(chat_id=pk)
 
         for username in usernames:
             try:
                 user, _ = User.objects.get_or_create(username=username)
-                ChannelUser.objects.create(user=user, channel_id=pk)
+                ChannelUser.objects.create(user=user, channel_id=channel.id)
                 messages.append({"username": username, "detail": "success"})
             except IntegrityError:
                 messages.append({"username": username, "detail": "alreadyExists"})
@@ -186,7 +192,10 @@ class ChannelViewSet(CustomModelViewSet):
         serializer = UserUsernameOnlySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         username = serializer.data["username"]
-        channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("user_id")
+        channel = Channel.objects.get(chat_id=pk)
+        channel_user_ids = ChannelUser.objects.filter(channel_id=channel.id).only(
+            "user_id"
+        )
 
         try:
             user = User.objects.get(
@@ -207,10 +216,11 @@ class ChannelViewSet(CustomModelViewSet):
         serializer = UserUsernameOnlySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         username = serializer.data["username"]
+        channel = Channel.objects.get(chat_id=pk)
 
         try:
             user = ChannelUser.objects.select_related("user").get(
-                user__username=username, channel_id=pk
+                user__username=username, channel_id=channel.id
             )
             user.delete()
             return Response(
@@ -231,7 +241,8 @@ class ChannelViewSet(CustomModelViewSet):
     )
     def fetch_users(self, request, pk=None):
         ordering = request.query_params.get("ordering", "-solved")
-        channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("id")
+        channel = Channel.objects.get(chat_id=pk)
+        channel_user_ids = ChannelUser.objects.filter(channel_id=channel.id).only("id")
         users = User.objects.filter(channel_users__in=channel_user_ids).order_by(
             ordering
         )
@@ -246,6 +257,7 @@ class ChannelViewSet(CustomModelViewSet):
         serializer_class=None,
     )
     def user_count(self, request, pk=None):
-        channel_user_ids = ChannelUser.objects.filter(channel_id=pk).only("id")
+        channel = Channel.objects.get(chat_id=pk)
+        channel_user_ids = ChannelUser.objects.filter(channel_id=channel.id).only("id")
         user_count = User.objects.filter(channel_users__in=channel_user_ids).count()
         return Response(data={"user_count": user_count}, status=status.HTTP_200_OK)

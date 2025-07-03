@@ -4,4 +4,4 @@ from .ChannelKeySerializer import ChannelKeySerializer
 
 
 class ChannelKeyAndIdSerializer(ChannelKeySerializer):
-    pass
+    id = serializers.IntegerField(min_value=1, required=True)
