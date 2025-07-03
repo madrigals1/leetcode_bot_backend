@@ -1,6 +1,6 @@
 from django.contrib.auth.models import User
 from rest_framework import status
-from rest_framework.decorators import action, permission_classes
+from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
@@ -88,7 +88,7 @@ class AuthViewSet(GenericViewSet):
             return Response(
                 {
                     "message": "Login successful",
-                    "user": UserSerializer(user).data,
+                    "user": UserSerializer(user, context={"request": request}).data,
                     "tokens": {
                         "refresh": str(refresh),
                         "access": str(refresh.access_token),
