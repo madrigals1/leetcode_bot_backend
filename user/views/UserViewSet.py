@@ -71,25 +71,3 @@ class UserViewSet(CustomModelViewSet):
                 {"error": f"Failed to refresh user: {str(e)}"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
-    @action(
-        methods=["post"],
-        detail=False,
-        url_path="count",
-        serializer_class=UserCountRequestSerializer,
-    )
-    def count(self, request, pk=None):
-        serializer = UserCountRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        channel_id = serializer.data.get("channel_id")
-
-        count = (
-            User.objects.count()
-            if not channel_id
-            else ChannelUser.objects.filter(channel_id=channel_id).count()
-        )
-        serializer = UserCountResponseSerializer(data={"count": count})
-        serializer.is_valid(raise_exception=True)
-
-        return Response(data=serializer.data, status=status.HTTP_200_OK)
