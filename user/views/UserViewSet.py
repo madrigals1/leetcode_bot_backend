@@ -10,6 +10,7 @@ from user.models import User
 from user.serializers import (
     UserCountRequestSerializer,
     UserCountResponseSerializer,
+    UserRatingSerializer,
     UserSerializer,
     UserUpdateSerializer,
     UserUsernameOnlySerializer,
@@ -71,3 +72,27 @@ class UserViewSet(CustomModelViewSet):
                 {"error": f"Failed to refresh user: {str(e)}"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+    @action(
+        methods=["get"],
+        detail=False,
+        url_path="rating",
+    )
+    def rating(self, request):
+        """
+        Get all users sorted by solved count in descending order.
+        Returns only username and solved fields with pagination.
+        """
+        # Get all users ordered by solved count (descending)
+        # Only fetch username and solved fields for optimization
+        users = User.objects.only("username", "solved").order_by("-solved")
+
+        # Apply pagination
+        page = self.paginate_queryset(users)
+        if page is not None:
+            serializer = UserRatingSerializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        # Fallback if pagination is not available
+        serializer = UserRatingSerializer(users, many=True)
+        return Response(serializer.data)
