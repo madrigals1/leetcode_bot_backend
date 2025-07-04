@@ -53,7 +53,7 @@ REST_FRAMEWORK = {
 
 # JWT Settings
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=5),
+    "ACCESS_TOKEN_LIFETIME": timedelta(days=1),  # 24 hours for single-user API
     "REFRESH_TOKEN_LIFETIME": timedelta(
         days=36500
     ),  # ~100 years (effectively permanent)
