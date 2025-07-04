@@ -61,10 +61,37 @@ class AuthViewSet(GenericViewSet):
         url_path="logout",
     )
     def logout(self, request):
-        """Logout user by blacklisting the refresh token"""
+        """Logout user by blacklisting refresh token(s)"""
         try:
             refresh_token = request.data.get("refresh_token")
-            if refresh_token:
+            logout_all = request.data.get("logout_all", False)
+
+            if logout_all:
+                # Blacklist all refresh tokens for this user (useful for single-user app)
+                from rest_framework_simplejwt.token_blacklist.models import (
+                    OutstandingToken,
+                )
+
+                tokens = OutstandingToken.objects.filter(user=request.user)
+                blacklisted_count = 0
+
+                for token in tokens:
+                    try:
+                        RefreshToken(token.token).blacklist()
+                        blacklisted_count += 1
+                    except Exception:
+                        continue  # Token might already be blacklisted or invalid
+
+                return Response(
+                    {
+                        "message": "Logout from all devices successful",
+                        "blacklisted_tokens": blacklisted_count,
+                    },
+                    status=status.HTTP_200_OK,
+                )
+
+            elif refresh_token:
+                # Blacklist specific refresh token
                 token = RefreshToken(refresh_token)
                 token.blacklist()
                 return Response(
@@ -72,10 +99,18 @@ class AuthViewSet(GenericViewSet):
                 )
             else:
                 return Response(
-                    {"error": "Refresh token is required"},
+                    {
+                        "error": "Either 'refresh_token' or 'logout_all: true' is required",
+                        "example": {
+                            "refresh_token": "your_refresh_token",
+                            "logout_all": True,
+                        },
+                    },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
         except Exception as e:
+            print(f"Logout error: {e}")
             return Response(
-                {"error": "Invalid token"}, status=status.HTTP_400_BAD_REQUEST
+                {"error": "Invalid token or logout failed"},
+                status=status.HTTP_400_BAD_REQUEST,
             )
