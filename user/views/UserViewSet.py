@@ -22,6 +22,7 @@ from user.serializers import (
 class UserViewSet(CustomModelViewSet):
     queryset = User.objects.order_by("-solved")
     serializer_class = UserSerializer
+    filterset_fields = ["channel_users__channel_id", "channel_users__channel__chat_id"]
 
     def get_serializer_class(self):
         """
