@@ -57,7 +57,6 @@ def migrate_channels():
             id=id,
             defaults={
                 "chat_id": channel_data["chat_id"],
-                "user_limit": int(channel_data["user_limit"]),
                 "created_at": convert_date(channel_data["createdAt"]),
                 "updated_at": convert_date(channel_data["updatedAt"]),
             },

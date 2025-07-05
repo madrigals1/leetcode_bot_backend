@@ -12,7 +12,6 @@ class Channel(BaseModel):
         unique=True,
         db_index=True,
     )
-    user_limit = models.IntegerField(default=30, validators=[MinValueValidator(1)])
 
     def __str__(self):
         return f"Channel - {self.chat_id}"  # type: ignore[attr-defined]

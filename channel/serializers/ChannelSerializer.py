@@ -14,7 +14,6 @@ class ChannelSerializer(serializers.ModelSerializer):
             "id",
             "url",
             "chat_id",
-            "user_limit",
             "created_at",
             "updated_at",
         ]
