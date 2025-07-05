@@ -1,7 +1,5 @@
 from .AuthSerializer import UserLoginSerializer
 from .UserBulkAddSerializer import UserBulkAddSerializer
-from .UserCountRequestSerializer import UserCountRequestSerializer
-from .UserCountResponseSerializer import UserCountResponseSerializer
 from .UserRatingSerializer import UserRatingSerializer
 from .UserSerializer import UserSerializer
 from .UserUpdateSerializer import UserUpdateSerializer

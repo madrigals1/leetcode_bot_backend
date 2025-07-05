@@ -5,18 +5,10 @@ from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from channel.models import ChannelUser
 from leetcode.services import refresh_user
 from meta.views import CustomModelViewSet
 from user.models import User
-from user.serializers import (
-    UserCountRequestSerializer,
-    UserCountResponseSerializer,
-    UserRatingSerializer,
-    UserSerializer,
-    UserUpdateSerializer,
-    UserUsernameOnlySerializer,
-)
+from user.serializers import UserRatingSerializer, UserSerializer, UserUpdateSerializer
 
 
 class UserViewSet(CustomModelViewSet):
