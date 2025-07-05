@@ -5,11 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from channel.models import Channel, ChannelUser
-from channel.serializers import (
-    ChannelKeyAndIdSerializer,
-    ChannelKeySerializer,
-    ChannelSerializer,
-)
+from channel.serializers import ChannelSerializer
 from channel.serializers.ChannelReadOnlySerializer import ChannelReadOnlySerializer
 from leetcode.graphql.exceptions import (
     LeetcodeUnknownException,
@@ -32,36 +28,7 @@ class ChannelViewSet(CustomModelViewSet):
         "list": ChannelReadOnlySerializer,
         "retrieve": ChannelReadOnlySerializer,
     }
-
-    @action(
-        methods=["get"],
-        detail=False,
-        url_path="find-by-chat-id",
-    )
-    def find_by_chat_id(self, request):
-        """Find channel by chat_id query parameter"""
-        chat_id = request.query_params.get("chat_id")
-        if not chat_id:
-            return Response(
-                {"error": "chat_id parameter is required"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        channel = get_object_or_404(Channel, chat_id=chat_id)
-        serializer = ChannelSerializer(channel, context={"request": request})
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    @action(
-        methods=["get"],
-        detail=False,
-        url_path="keys-only",
-        serializer_class=ChannelKeyAndIdSerializer,
-    )
-    def only_keys(self, request, pk=None):
-        channels = Channel.objects.only("id", "chat_id")
-        serializer = ChannelKeyAndIdSerializer(channels, many=True)
-
-        return Response(data=serializer.data, status=status.HTTP_200_OK)
+    filterset_fields = ["chat_id"]
 
     @action(
         methods=["get"],
