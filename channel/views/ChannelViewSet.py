@@ -1,11 +1,14 @@
 from django.db import IntegrityError
-from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from channel.models import Channel, ChannelUser
-from channel.serializers import ChannelSerializer
+from channel.serializers import (
+    ChannelChatIdSerializer,
+    ChannelGetOrCreateResponseSerializer,
+    ChannelSerializer,
+)
 from channel.serializers.ChannelReadOnlySerializer import ChannelReadOnlySerializer
 from leetcode.graphql.exceptions import (
     LeetcodeUnknownException,
@@ -29,6 +32,35 @@ class ChannelViewSet(CustomModelViewSet):
         "retrieve": ChannelReadOnlySerializer,
     }
     filterset_fields = ["chat_id"]
+
+    @action(
+        methods=["post"],
+        detail=False,
+        url_path="get-or-create",
+        serializer_class=ChannelChatIdSerializer,
+    )
+    def get_or_create(self, request):
+        """Get existing channel or create new one by chat_id"""
+        serializer = ChannelChatIdSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        chat_id = serializer.validated_data["chat_id"]
+        channel, created = Channel.objects.get_or_create(chat_id=chat_id)
+
+        response_data = {
+            "channel": channel,
+            "created": created,
+            "message": "Channel created successfully" if created else "Channel found",
+        }
+
+        response_serializer = ChannelGetOrCreateResponseSerializer(
+            response_data, context={"request": request}
+        )
+
+        return Response(
+            response_serializer.data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
 
     @action(
         methods=["get"],
