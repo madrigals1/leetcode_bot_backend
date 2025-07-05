@@ -1,5 +1,5 @@
 from django.db import IntegrityError
-from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -34,25 +34,22 @@ class ChannelViewSet(CustomModelViewSet):
     }
 
     @action(
-        methods=["post"],
+        methods=["get"],
         detail=False,
-        url_path="find-channel",
-        serializer_class=ChannelKeySerializer,
+        url_path="find-by-chat-id",
     )
-    def find_channel(self, request, pk=None):
-        serializer = ChannelKeySerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        chat_id = serializer.data["chat_id"]
-
-        try:
-            channel = Channel.objects.get(chat_id=chat_id)
-            channel_serializer = ChannelSerializer(
-                channel, context={"request": request}
+    def find_by_chat_id(self, request):
+        """Find channel by chat_id query parameter"""
+        chat_id = request.query_params.get("chat_id")
+        if not chat_id:
+            return Response(
+                {"error": "chat_id parameter is required"},
+                status=status.HTTP_400_BAD_REQUEST,
             )
-            return Response(data=channel_serializer.data, status=status.HTTP_200_OK)
-        except Channel.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        channel = get_object_or_404(Channel, chat_id=chat_id)
+        serializer = ChannelSerializer(channel, context={"request": request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     @action(
         methods=["get"],
