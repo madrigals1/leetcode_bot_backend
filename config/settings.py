@@ -44,9 +44,13 @@ INSTALLED_APPS = only_truthy(
 )
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": [
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
-    ],
+    "DEFAULT_AUTHENTICATION_CLASSES": only_truthy(
+        [
+            "rest_framework_simplejwt.authentication.JWTAuthentication",
+            "rest_framework.authentication.BasicAuthentication" if DEBUG else "",
+            "rest_framework.authentication.SessionAuthentication" if DEBUG else "",
+        ]
+    ),
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
 }
