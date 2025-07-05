@@ -7,10 +7,17 @@ from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
+from channel.models import Channel, ChannelUser
 from leetcode.services import refresh_user
 from meta.views import CustomModelViewSet
 from user.models import User
-from user.serializers import UserRatingSerializer, UserSerializer, UserUpdateSerializer
+from user.serializers import (
+    ChannelUserCreateResponseSerializer,
+    ChannelUserCreateSerializer,
+    UserRatingSerializer,
+    UserSerializer,
+    UserUpdateSerializer,
+)
 
 
 class UserViewSet(CustomModelViewSet):
@@ -116,4 +123,70 @@ class UserViewSet(CustomModelViewSet):
             return Response(
                 {"error": f"Failed to refresh user: {str(e)}"},
                 status=status.HTTP_400_BAD_REQUEST,
+            )
+
+    @action(
+        methods=["post"],
+        detail=False,
+        url_path="add-to-channel",
+        serializer_class=ChannelUserCreateSerializer,
+    )
+    def add_to_channel(self, request):
+        """
+        Add a user to a channel by username and chat_id.
+
+        Creates user and/or channel if they don't exist.
+        Returns 201 if relationship is newly created, 200 if already exists.
+        """
+        # Validate input data
+        serializer = ChannelUserCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        username = serializer.validated_data["username"]
+        chat_id = serializer.validated_data["chat_id"]
+
+        # Get or create user (auto-creates if username doesn't exist)
+        user, user_created = User.objects.get_or_create(username=username)
+
+        # Get or create channel (auto-creates if chat_id doesn't exist)
+        channel, channel_created = Channel.objects.get_or_create(chat_id=chat_id)
+
+        # Get or create ChannelUser relationship (idempotent operation)
+        try:
+            channel_user, relationship_created = ChannelUser.objects.get_or_create(
+                user=user, channel=channel
+            )
+
+            # Determine success message based on what was created
+            if relationship_created:
+                action = "added to"
+            else:
+                action = "already in"
+
+            # Prepare response data
+            response_data = {
+                "message": f"User '{username}' {action} channel {chat_id}",
+                "channel_user_id": channel_user.pk,
+                "user_id": user.pk,
+                "channel_id": channel.pk,
+                "relationship_created": relationship_created,
+                "user_created": user_created,
+                "channel_created": channel_created,
+            }
+
+            # Serialize response
+            response_serializer = ChannelUserCreateResponseSerializer(response_data)
+
+            return Response(
+                response_serializer.data,
+                status=(
+                    status.HTTP_201_CREATED
+                    if relationship_created
+                    else status.HTTP_200_OK
+                ),
+            )
+        except Exception as e:
+            return Response(
+                {"error": f"Failed to add user to channel: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
