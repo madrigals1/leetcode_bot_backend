@@ -258,3 +258,42 @@ class UserViewSet(CustomModelViewSet):
                 else status.HTTP_404_NOT_FOUND
             ),
         )
+
+    @action(
+        methods=["get"],
+        detail=True,
+        url_path="avatar",
+    )
+    def avatar(self, request, pk=None):
+        """
+        Get user avatar from LeetCode profile data.
+
+        Returns the userAvatar field from user.data.profile.userAvatar
+        """
+        user = self.get_object()
+
+        try:
+            # Access the userAvatar from the nested data structure
+            avatar_url = user.data.get("profile", {}).get("userAvatar", "")
+
+            if not avatar_url:
+                return Response(
+                    {
+                        "message": f"No avatar found for user '{user.username}'",
+                        "avatar": None,
+                    },
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            return Response(
+                {
+                    "message": f"Avatar retrieved for user '{user.username}'",
+                    "avatar": avatar_url,
+                },
+                status=status.HTTP_200_OK,
+            )
+        except Exception as e:
+            return Response(
+                {"error": f"Failed to retrieve avatar: {str(e)}"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
