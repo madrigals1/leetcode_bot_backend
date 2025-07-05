@@ -12,6 +12,7 @@ from user.models import User
 from user.serializers import (
     UserCountRequestSerializer,
     UserCountResponseSerializer,
+    UserLimitedSerializer,
     UserRatingSerializer,
     UserSerializer,
     UserUpdateSerializer,
@@ -24,13 +25,36 @@ class UserViewSet(CustomModelViewSet):
     serializer_class = UserSerializer
     filterset_fields = ["channel_users__channel_id", "channel_users__channel__chat_id"]
 
+    def get_queryset(self):
+        """Optimize queryset based on filtering"""
+        queryset = User.objects.order_by("-solved")
+
+        # Optimize fields when filtering by channel
+        if self.request and (
+            "channel_users__channel_id" in self.request.query_params
+            or "channel_users__channel__chat_id" in self.request.query_params
+        ):
+            # Only fetch fields needed for UserLimitedSerializer
+            queryset = queryset.only("id", "username", "solved")
+
+        return queryset
+
     def get_serializer_class(self):
         """
         Use UserUpdateSerializer for PATCH and PUT methods.
+        Use UserLimitedSerializer when filtering by channel.
         Use UserSerializer for all other methods.
         """
         if self.action in ["update", "partial_update"]:
             return UserUpdateSerializer
+
+        # Use limited serializer when filtering by channel
+        if self.request and (
+            "channel_users__channel_id" in self.request.query_params
+            or "channel_users__channel__chat_id" in self.request.query_params
+        ):
+            return UserLimitedSerializer
+
         return UserSerializer
 
     def get_object(self):
