@@ -14,6 +14,7 @@ from user.models import User
 from user.serializers import (
     ChannelUserCreateResponseSerializer,
     ChannelUserCreateSerializer,
+    ChannelUserRemoveResponseSerializer,
     UserRatingSerializer,
     UserSerializer,
     UserUpdateSerializer,
@@ -190,3 +191,70 @@ class UserViewSet(CustomModelViewSet):
                 {"error": f"Failed to add user to channel: {str(e)}"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
+    @action(
+        methods=["post"],
+        detail=False,
+        url_path="remove-from-channel",
+        serializer_class=ChannelUserCreateSerializer,
+    )
+    def remove_from_channel(self, request):
+        """
+        Remove a user from a channel by username and chat_id.
+
+        Returns 200 if relationship was removed, 404 if relationship didn't exist.
+        """
+        # Validate input data
+        serializer = ChannelUserCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        username = serializer.validated_data["username"]
+        chat_id = serializer.validated_data["chat_id"]
+
+        # Check if user exists
+        try:
+            user = User.objects.get(username=username)
+        except User.DoesNotExist:
+            return Response(
+                {"error": f"User with username '{username}' does not exist."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        # Check if channel exists
+        try:
+            channel = Channel.objects.get(chat_id=chat_id)
+        except Channel.DoesNotExist:
+            return Response(
+                {"error": f"Channel with chat_id '{chat_id}' does not exist."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        # Try to remove ChannelUser relationship
+        try:
+            channel_user = ChannelUser.objects.get(user=user, channel=channel)
+            channel_user.delete()
+            relationship_removed = True
+            message = f"User '{username}' removed from channel {chat_id}"
+        except ChannelUser.DoesNotExist:
+            relationship_removed = False
+            message = f"User '{username}' was not in channel {chat_id}"
+
+        # Prepare response data
+        response_data = {
+            "message": message,
+            "user_id": user.pk,
+            "channel_id": channel.pk,
+            "relationship_removed": relationship_removed,
+        }
+
+        # Serialize response
+        response_serializer = ChannelUserRemoveResponseSerializer(response_data)
+
+        return Response(
+            response_serializer.data,
+            status=(
+                status.HTTP_200_OK
+                if relationship_removed
+                else status.HTTP_404_NOT_FOUND
+            ),
+        )
