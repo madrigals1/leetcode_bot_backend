@@ -12,7 +12,6 @@ from user.models import User
 from user.serializers import (
     UserCountRequestSerializer,
     UserCountResponseSerializer,
-    UserLimitedSerializer,
     UserRatingSerializer,
     UserSerializer,
     UserUpdateSerializer,
@@ -21,28 +20,33 @@ from user.serializers import (
 
 
 class UserViewSet(CustomModelViewSet):
-    queryset = User.objects.order_by("-solved")
-    serializer_class = UserSerializer
     filterset_fields = ["channel_users__channel_id", "channel_users__channel__chat_id"]
 
     def get_queryset(self):
         """Optimize queryset based on filtering"""
-        queryset = User.objects.order_by("-solved")
-
         # Optimize fields when filtering by channel
         if self.request and (
             "channel_users__channel_id" in self.request.query_params
             or "channel_users__channel__chat_id" in self.request.query_params
         ):
-            # Only fetch fields needed for UserLimitedSerializer
-            queryset = queryset.only("id", "username", "solved")
+            # Add placement annotation and optimize fields for UserRatingSerializer
+            return User.objects.only("id", "username", "solved", "solved_cml").annotate(
+                placement=Window(
+                    expression=RowNumber(),
+                    order_by=[
+                        F("solved").desc(),
+                        F("username"),
+                    ],
+                )
+            )
 
-        return queryset
+        # Default queryset for non-filtered requests
+        return User.objects.order_by("-solved")
 
     def get_serializer_class(self):
         """
         Use UserUpdateSerializer for PATCH and PUT methods.
-        Use UserLimitedSerializer when filtering by channel.
+        Use UserRatingSerializer when filtering by channel.
         Use UserSerializer for all other methods.
         """
         if self.action in ["update", "partial_update"]:
@@ -53,7 +57,7 @@ class UserViewSet(CustomModelViewSet):
             "channel_users__channel_id" in self.request.query_params
             or "channel_users__channel__chat_id" in self.request.query_params
         ):
-            return UserLimitedSerializer
+            return UserRatingSerializer
 
         return UserSerializer
 
@@ -99,39 +103,3 @@ class UserViewSet(CustomModelViewSet):
                 {"error": f"Failed to refresh user: {str(e)}"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-
-    @action(
-        methods=["get"],
-        detail=False,
-        url_path="rating",
-    )
-    def rating(self, request):
-        """
-        Get all users sorted by solved count in descending order.
-        Returns placement, username and solved fields with pagination.
-        """
-        # Get all users ordered by solved count (descending) with placement
-        # Only fetch username and solved fields for optimization
-        users = (
-            User.objects.only("username", "solved")
-            .annotate(
-                placement=Window(
-                    expression=RowNumber(),
-                    order_by=[
-                        F("solved").desc(),
-                        F("username"),
-                    ],  # Secondary sort by username for consistent ordering
-                )
-            )
-            .order_by("-solved", "username")
-        )
-
-        # Apply pagination
-        page = self.paginate_queryset(users)
-        if page is not None:
-            serializer = UserRatingSerializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-
-        # Fallback if pagination is not available
-        serializer = UserRatingSerializer(users, many=True)
-        return Response(serializer.data)
