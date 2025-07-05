@@ -1,4 +1,5 @@
 from django.db import IntegrityError
+from django.db.models import Q
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -239,11 +240,10 @@ class ChannelViewSet(CustomModelViewSet):
         serializer_class=None,
     )
     def fetch_users(self, request, pk=None):
-        ordering = request.query_params.get("ordering", "-solved")
-        channel = Channel.objects.get(chat_id=pk)
-        channel_user_ids = ChannelUser.objects.filter(channel_id=channel.id).only("id")
-        users = User.objects.filter(channel_users__in=channel_user_ids).order_by(
-            ordering
+        users = (
+            User.objects.filter(channel_users__channel_id=pk)
+            .prefetch_related("channel_users")
+            .order_by("-solved")
         )
         serializer = UserSerializer(users, many=True, context={"request": request})
 
