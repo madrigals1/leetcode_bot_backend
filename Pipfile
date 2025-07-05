@@ -6,6 +6,7 @@ name = "pypi"
 [scripts]
 lint = "bash -c 'isort . && black . && mypy .'"
 start = "python manage.py runserver"
+csu = "python manage.py createsuperuser"
 
 [packages]
 djangorestframework = "3.13.1"
