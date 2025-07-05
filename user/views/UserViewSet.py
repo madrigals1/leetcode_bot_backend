@@ -1,8 +1,10 @@
 from django.db.models import F, Window
 from django.db.models.functions import RowNumber
 from django.shortcuts import get_object_or_404
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
 from leetcode.services import refresh_user
@@ -13,27 +15,47 @@ from user.serializers import UserRatingSerializer, UserSerializer, UserUpdateSer
 
 class UserViewSet(CustomModelViewSet):
     filterset_fields = ["channel_users__channel_id", "channel_users__channel__chat_id"]
+    filter_backends = [DjangoFilterBackend, OrderingFilter]
+    ordering_fields = ["username", "solved", "solved_cml", "created_at", "updated_at"]
+    ordering = ["-solved", "username"]  # Default ordering
 
     def get_queryset(self):
-        """Optimize queryset based on filtering"""
-        # Optimize fields when filtering by channel
-        if self.request and (
+        """Optimize queryset based on filtering with elegant ordering support"""
+        # Get base queryset
+        queryset = User.objects.all()
+
+        # Check if filtering by channel
+        is_channel_filtered = self.request and (
             "channel_users__channel_id" in self.request.query_params
             or "channel_users__channel__chat_id" in self.request.query_params
-        ):
-            # Add placement annotation and optimize fields for UserRatingSerializer
-            return User.objects.only("id", "username", "solved", "solved_cml").annotate(
+        )
+
+        if is_channel_filtered:
+            # Optimize fields for UserRatingSerializer
+            queryset = queryset.only("id", "username", "solved", "solved_cml")
+
+            # Get ordering from query params or use default
+            ordering = self.request.query_params.get("ordering", "-solved,username")
+            order_fields = [field.strip() for field in ordering.split(",")]
+
+            # Convert to Window ordering format
+            window_ordering = []
+            for field in order_fields:
+                if field.startswith("-"):
+                    window_ordering.append(F(field[1:]).desc())
+                else:
+                    window_ordering.append(F(field).asc())
+
+            # Add placement annotation
+            queryset = queryset.annotate(
                 placement=Window(
                     expression=RowNumber(),
-                    order_by=[
-                        F("solved").desc(),
-                        F("username"),
-                    ],
+                    order_by=window_ordering,
                 )
             )
 
-        # Default queryset for non-filtered requests
-        return User.objects.order_by("-solved")
+        # Apply ordering (will be handled by OrderingFilter)
+        return queryset
 
     def get_serializer_class(self):
         """
