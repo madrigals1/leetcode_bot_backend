@@ -27,7 +27,6 @@ from user.serializers.UserSerializer import UserSerializer
 class ChannelViewSet(CustomModelViewSet):
     queryset = Channel.objects.prefetch_related("subscriptions")
     serializer_class = ChannelSerializer
-    lookup_field = "chat_id"
     serializer_classes = {
         "list": ChannelReadOnlySerializer,
         "retrieve": ChannelReadOnlySerializer,
