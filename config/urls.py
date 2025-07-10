@@ -9,18 +9,22 @@ from rest_framework_simplejwt.views import (
 )
 
 from config import constants
+from config.health_check import health_check
 from config.router import router as default_router
 from scheduler import scheduler
 from utils.misc import only_truthy
 
 urlpatterns = only_truthy(
     [
+        # Health check
+        path("health/", health_check, name="health_check"),
         # Root redirect to API
         path("", RedirectView.as_view(url="/api/v1/", permanent=False)),
         # Admin
         path("admin/", admin.site.urls),
         # API
         path("api/auth/", include("rest_framework.urls")),
+        path("api/health/", health_check, name="api_health_check"),
         # JWT Authentication
         path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
         path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
