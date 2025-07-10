@@ -18,12 +18,17 @@ services:
     networks:
       - https
       - database
+      - leetcode_bot_network
 
 networks:
   https:
     name: ${HTTPS_NETWORK}
     external: true
-      
+
   database:
     name: ${DATABASE_NETWORK}
-    external: true      
+    external: true
+
+  leetcode_bot_network:
+    name: ${LEETCODE_BOT_NETWORK}
+    external: true
