@@ -39,6 +39,7 @@ NEAREST_X_MINUTES_TO_SHOW_CONTESTS = int(
     os.getenv("NEAREST_X_MINUTES_TO_SHOW_CONTESTS", "1440")
 )
 
+
 # Emoji
 class Emoji:
     ABACUS = "🧮"
