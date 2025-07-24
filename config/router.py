@@ -1,12 +1,19 @@
 from rest_framework import routers
 
 from channel import views as channel_views
+from config.health_check import HealthCheckViewSet
 from contest import views as contest_views
 from subscription import views as subscription_views
 from user import views as user_views
 
 router = routers.DefaultRouter()
 
+
+# --------------------------------------------------------------------------------------
+# health checks
+# --------------------------------------------------------------------------------------
+
+router.register(r"health", HealthCheckViewSet, basename="health")
 
 # --------------------------------------------------------------------------------------
 # authentication
