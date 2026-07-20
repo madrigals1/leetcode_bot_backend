@@ -1,5 +1,5 @@
 services:
-  leetcode_bot_backend:
+  leetcode-bot-backend:
     build:
       context: .
       dockerfile: ./deployment/Dockerfile
