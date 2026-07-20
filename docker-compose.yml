@@ -1,10 +1,10 @@
 services:
-  leetcode-bot-backend:
+  leetcode_bot_backend:
     build:
       context: .
       dockerfile: ./deployment/Dockerfile
     restart: always
-    image: leetcode-bot-backend
+    image: leetcode_bot_backend
     container_name: leetcode_bot_backend
     command: sh -c "python3 manage.py migrate --skip-checks && python3 manage.py runserver --noreload 0.0.0.0:8000"
     volumes:
