@@ -31,4 +31,4 @@ djangorestframework-stubs = "3.17.0"
 django-debug-toolbar = "7.0.0"
 
 [requires]
-python_version = "3.14.4"
+python_version = "3.14"
