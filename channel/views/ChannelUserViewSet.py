@@ -1,7 +1,11 @@
 from rest_framework.filters import OrderingFilter
 
 from channel.models import ChannelUser
-from channel.serializers import ChannelUserReadOnlySerializer, ChannelUserSerializer
+from channel.serializers import (
+    ChannelUserNestedReadOnlySerializer,
+    ChannelUserReadOnlySerializer,
+    ChannelUserSerializer,
+)
 from meta.views import CustomModelViewSet
 
 
@@ -19,6 +23,11 @@ class ChannelUserViewSet(CustomModelViewSet):
     filter_backends = [OrderingFilter]
     ordering_fields = ["user__solved", "user__solved_cml", "user__username", "created_at"]
     ordering = ["-user__solved"]
+
+    def get_serializer_class(self):
+        if self.kwargs.get("channel_chat_id"):
+            return ChannelUserNestedReadOnlySerializer
+        return super().get_serializer_class()
 
     def get_queryset(self):
         queryset = super().get_queryset()
