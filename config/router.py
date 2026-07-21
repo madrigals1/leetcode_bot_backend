@@ -62,7 +62,7 @@ router.register(
 
 channel_users_router = NestedSimpleRouter(router, r"channels", lookup="channel")
 channel_users_router.register(
-    r"channel-users", channel_views.ChannelUserViewSet, basename="channel-channelusers"
+    r"users", channel_views.ChannelUserViewSet, basename="channel-users"
 )
 
 channel_subscriptions_router = NestedSimpleRouter(router, r"channels", lookup="channel")
@@ -90,7 +90,7 @@ subscription_notifications_router.register(
 
 user_channelusers_router = NestedSimpleRouter(router, r"users", lookup="user")
 user_channelusers_router.register(
-    r"channel-users",
+    r"channels",
     channel_views.ChannelUserViewSet,
-    basename="user-channelusers",
+    basename="user-channels",
 )
