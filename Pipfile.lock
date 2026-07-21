@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "750962d421107b60816baffb8b41fce0a368702ea9255a091383117c969533ee"
+            "sha256": "e2b93685bc6d43c2b6e1438ab2b4f2d7ac512c52c3a3edb5ddbefbe37710ba98"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -191,14 +191,6 @@
             "index": "pypi",
             "markers": "python_version >= '3.9'",
             "version": "==5.5.1"
-        },
-        "drf-nested-fields": {
-            "hashes": [
-                "sha256:112ec782d523d269af5433cd0e16f1adfae646f0695a0e107f9c92c03b37c97d",
-                "sha256:bb7fad4c4783ac8082ffbaaed5402efb32f10679c446bb9db02b9dca48d6eef9"
-            ],
-            "index": "pypi",
-            "version": "==0.9.5"
         },
         "idna": {
             "hashes": [
