@@ -21,6 +21,19 @@ class SubscriptionViewSet(CustomModelViewSet):
         "retrieve": SubscriptionReadOnlySerializer,
     }
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        channel_pk = self.kwargs.get("channel_pk")
+        if channel_pk:
+            queryset = queryset.filter(channel_id=channel_pk)
+        return queryset
+
+    def create(self, request, *args, **kwargs):
+        channel_pk = self.kwargs.get("channel_pk")
+        if channel_pk:
+            request.data["channel"] = channel_pk
+        return super().create(request, *args, **kwargs)
+
     @action(
         methods=["post"],
         detail=False,

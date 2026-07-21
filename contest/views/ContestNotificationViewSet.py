@@ -19,6 +19,25 @@ class ContestNotificationViewSet(CustomModelViewSet):
         "retrieve": ContestNotificationReadOnlySerializer,
     }
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        contest_pk = self.kwargs.get("contest_pk")
+        if contest_pk:
+            queryset = queryset.filter(contest_id=contest_pk)
+        subscription_pk = self.kwargs.get("subscription_pk")
+        if subscription_pk:
+            queryset = queryset.filter(subscription_id=subscription_pk)
+        return queryset
+
+    def create(self, request, *args, **kwargs):
+        contest_pk = self.kwargs.get("contest_pk")
+        if contest_pk:
+            request.data["contest"] = contest_pk
+        subscription_pk = self.kwargs.get("subscription_pk")
+        if subscription_pk:
+            request.data["subscription"] = subscription_pk
+        return super().create(request, *args, **kwargs)
+
     @action(methods=["get"], detail=True, url_path="closest")
     def closest(self, request, pk=None):
         nearest_x_minutes = request.query_params.get("nearest_x_minutes", None)

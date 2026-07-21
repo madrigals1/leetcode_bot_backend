@@ -1,4 +1,5 @@
 from rest_framework import routers
+from rest_framework_nested.routers import NestedSimpleRouter
 
 from channel import views as channel_views
 from config.health_check import HealthCheckViewSet
@@ -53,4 +54,43 @@ router.register(
     r"contest-notifications",
     contest_views.ContestNotificationViewSet,
     basename="contestnotification",
+)
+
+# --------------------------------------------------------------------------------------
+# nested routes
+# --------------------------------------------------------------------------------------
+
+channel_users_router = NestedSimpleRouter(router, r"channels", lookup="channel")
+channel_users_router.register(
+    r"channel-users", channel_views.ChannelUserViewSet, basename="channel-channelusers"
+)
+
+channel_subscriptions_router = NestedSimpleRouter(router, r"channels", lookup="channel")
+channel_subscriptions_router.register(
+    r"subscriptions",
+    subscription_views.SubscriptionViewSet,
+    basename="channel-subscriptions",
+)
+
+contest_notifications_router = NestedSimpleRouter(router, r"contests", lookup="contest")
+contest_notifications_router.register(
+    r"notifications",
+    contest_views.ContestNotificationViewSet,
+    basename="contest-notifications",
+)
+
+subscription_notifications_router = NestedSimpleRouter(
+    router, r"subscriptions", lookup="subscription"
+)
+subscription_notifications_router.register(
+    r"notifications",
+    contest_views.ContestNotificationViewSet,
+    basename="subscription-notifications",
+)
+
+user_channelusers_router = NestedSimpleRouter(router, r"users", lookup="user")
+user_channelusers_router.register(
+    r"channel-users",
+    channel_views.ChannelUserViewSet,
+    basename="user-channelusers",
 )

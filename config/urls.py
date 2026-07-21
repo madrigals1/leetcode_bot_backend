@@ -10,7 +10,14 @@ from rest_framework_simplejwt.views import (
 
 from config import constants
 from config.health_check import health_check
-from config.router import router as default_router
+from config.router import (
+    channel_users_router,
+    channel_subscriptions_router,
+    contest_notifications_router,
+    subscription_notifications_router,
+    user_channelusers_router,
+    router as default_router,
+)
 from scheduler import scheduler
 from utils.misc import only_truthy
 
@@ -31,6 +38,11 @@ urlpatterns = only_truthy(
         path("api/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
         # API endpoints
         path("api/v1/", include(default_router.urls)),
+        path("api/v1/", include(channel_users_router.urls)),
+        path("api/v1/", include(channel_subscriptions_router.urls)),
+        path("api/v1/", include(contest_notifications_router.urls)),
+        path("api/v1/", include(subscription_notifications_router.urls)),
+        path("api/v1/", include(user_channelusers_router.urls)),
         # Debugging
         (
             path("__debug__/", include("debug_toolbar.urls"))
