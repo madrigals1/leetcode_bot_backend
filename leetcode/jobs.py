@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 
 import requests
@@ -11,6 +12,8 @@ from leetcode.services import refresh_user
 from subscription import types as subscription_types
 from subscription.models import Subscription
 from utils.decorators import timelogger
+
+logger = logging.getLogger(__name__)
 
 
 @timelogger("LeetCode Refresh")
@@ -64,9 +67,9 @@ def refresh_kontests():
         )
 
         if is_created:
-            print(f">>> New '{site}' Contest - {name} at {start_time} was added")
+            logger.info("New '%s' Contest - %s at %s was added", site, name, start_time)
         else:
-            print(f">>> '{site}' Contest - {name} at {start_time} already exists")
+            logger.info("'%s' Contest - %s at %s already exists", site, name, start_time)
 
         # Create notifications for Each Subscription
         for subscription in Subscription.objects.filter(

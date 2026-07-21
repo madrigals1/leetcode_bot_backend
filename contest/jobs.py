@@ -1,6 +1,10 @@
+import logging
+
 from chatbots.telegram import Telegram
 from contest.services import get_closest_contest_notifications
 from utils.decorators import timelogger
+
+logger = logging.getLogger(__name__)
 
 
 @timelogger("Notify Contests")
@@ -22,7 +26,7 @@ def notify_nearest_contests():
                 token="str",
             )
         except Exception as e:
-            print(e)
+            logger.error("Failed to notify contest %s: %s", contest.name, e)
             continue
 
         notification.is_notified = True

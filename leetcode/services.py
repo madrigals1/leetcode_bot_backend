@@ -1,4 +1,8 @@
+import logging
+
 from leetcode.graphql.service import LeetcodeService
+
+logger = logging.getLogger(__name__)
 
 
 def refresh_user(user, index: int = 0, should_save: bool = True):
@@ -10,6 +14,6 @@ def refresh_user(user, index: int = 0, should_save: bool = True):
 
     if should_save:
         user.save()
-        print(f">>> {index + 1} Refreshed user", user.username)
+        logger.info("%d Refreshed user %s", index + 1, user.username)
 
     return user

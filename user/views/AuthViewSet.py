@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib.auth.models import User
 from rest_framework import status
 from rest_framework.decorators import action
@@ -8,6 +10,8 @@ from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from user.serializers.AuthSerializer import UserLoginSerializer
 from user.serializers.UserSerializer import UserSerializer
+
+logger = logging.getLogger(__name__)
 
 
 class AuthViewSet(GenericViewSet):
@@ -108,7 +112,7 @@ class AuthViewSet(GenericViewSet):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
         except Exception as e:
-            print(f"Logout error: {e}")
+            logger.error("Logout error: %s", e)
             return Response(
                 {"error": "Invalid token or logout failed"},
                 status=status.HTTP_400_BAD_REQUEST,
