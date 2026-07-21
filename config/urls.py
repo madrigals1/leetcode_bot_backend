@@ -15,7 +15,7 @@ from config.router import (
     channel_subscriptions_router,
     contest_notifications_router,
     subscription_notifications_router,
-    user_channelusers_router,
+    user_channels_router,
     router as default_router,
 )
 from scheduler import scheduler
@@ -42,7 +42,7 @@ urlpatterns = only_truthy(
         path("api/v1/", include(channel_subscriptions_router.urls)),
         path("api/v1/", include(contest_notifications_router.urls)),
         path("api/v1/", include(subscription_notifications_router.urls)),
-        path("api/v1/", include(user_channelusers_router.urls)),
+        path("api/v1/", include(user_channels_router.urls)),
         # Debugging
         (
             path("__debug__/", include("debug_toolbar.urls"))

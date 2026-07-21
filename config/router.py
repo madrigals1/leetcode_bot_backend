@@ -28,12 +28,28 @@ router.register(r"auth", user_views.AuthViewSet, basename="auth")
 
 router.register(r"users", user_views.UserViewSet, basename="user")
 
+user_channels_router = NestedSimpleRouter(router, r"users", lookup="user")
+user_channels_router.register(
+    r"channels",
+    channel_views.ChannelUserViewSet,
+    basename="user-channels",
+)
+
 # --------------------------------------------------------------------------------------
 # subscription
 # --------------------------------------------------------------------------------------
 
 router.register(
     r"subscriptions", subscription_views.SubscriptionViewSet, basename="subscription"
+)
+
+subscription_notifications_router = NestedSimpleRouter(
+    router, r"subscriptions", lookup="subscription"
+)
+subscription_notifications_router.register(
+    r"notifications",
+    contest_views.ContestNotificationViewSet,
+    basename="subscription-notifications",
 )
 
 # --------------------------------------------------------------------------------------
@@ -44,21 +60,6 @@ router.register(r"channels", channel_views.ChannelViewSet, basename="channel")
 router.register(
     r"channel-users", channel_views.ChannelUserViewSet, basename="channeluser"
 )
-
-# --------------------------------------------------------------------------------------
-# contest
-# --------------------------------------------------------------------------------------
-
-router.register(r"contests", contest_views.ContestViewSet, basename="contest")
-router.register(
-    r"contest-notifications",
-    contest_views.ContestNotificationViewSet,
-    basename="contestnotification",
-)
-
-# --------------------------------------------------------------------------------------
-# nested routes
-# --------------------------------------------------------------------------------------
 
 channel_users_router = NestedSimpleRouter(router, r"channels", lookup="channel")
 channel_users_router.register(
@@ -72,25 +73,20 @@ channel_subscriptions_router.register(
     basename="channel-subscriptions",
 )
 
+# --------------------------------------------------------------------------------------
+# contest
+# --------------------------------------------------------------------------------------
+
+router.register(r"contests", contest_views.ContestViewSet, basename="contest")
+router.register(
+    r"contest-notifications",
+    contest_views.ContestNotificationViewSet,
+    basename="contestnotification",
+)
+
 contest_notifications_router = NestedSimpleRouter(router, r"contests", lookup="contest")
 contest_notifications_router.register(
     r"notifications",
     contest_views.ContestNotificationViewSet,
     basename="contest-notifications",
-)
-
-subscription_notifications_router = NestedSimpleRouter(
-    router, r"subscriptions", lookup="subscription"
-)
-subscription_notifications_router.register(
-    r"notifications",
-    contest_views.ContestNotificationViewSet,
-    basename="subscription-notifications",
-)
-
-user_channelusers_router = NestedSimpleRouter(router, r"users", lookup="user")
-user_channelusers_router.register(
-    r"channels",
-    channel_views.ChannelUserViewSet,
-    basename="user-channels",
 )
