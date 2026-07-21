@@ -19,7 +19,25 @@ class ChannelUserViewSet(CustomModelViewSet):
     filter_backends = [OrderingFilter]
     ordering_fields = ["user__solved", "user__solved_cml", "user__username", "created_at"]
     ordering = ["-user__solved"]
-    nested_fields = {
-        "channel_pk": "channel_id",
-        "user_pk": "user_id",
-    }
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        channel_chat_id = self.kwargs.get("channel_chat_id")
+        if channel_chat_id:
+            queryset = queryset.filter(channel__chat_id=channel_chat_id)
+        user_pk = self.kwargs.get("user_pk")
+        if user_pk:
+            queryset = queryset.filter(user_id=user_pk)
+        return queryset
+
+    def create(self, request, *args, **kwargs):
+        channel_chat_id = self.kwargs.get("channel_chat_id")
+        if channel_chat_id:
+            from channel.models import Channel
+            channel = Channel.objects.filter(chat_id=channel_chat_id).first()
+            if channel:
+                request.data["channel"] = channel.id
+        user_pk = self.kwargs.get("user_pk")
+        if user_pk:
+            request.data["user"] = user_pk
+        return super().create(request, *args, **kwargs)

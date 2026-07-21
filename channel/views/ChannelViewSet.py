@@ -26,6 +26,7 @@ class ChannelViewSet(CustomModelViewSet):
         "retrieve": ChannelReadOnlySerializer,
     }
     filterset_fields = ["chat_id"]
+    lookup_field = "chat_id"
 
     @action(
         methods=["post"],

@@ -4,6 +4,7 @@ from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from channel.models import Channel
 from meta.views import CustomModelViewSet
 from subscription.models import Subscription
 from subscription.serializers import (
@@ -20,9 +21,21 @@ class SubscriptionViewSet(CustomModelViewSet):
         "list": SubscriptionReadOnlySerializer,
         "retrieve": SubscriptionReadOnlySerializer,
     }
-    nested_fields = {
-        "channel_pk": "channel_id",
-    }
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        channel_chat_id = self.kwargs.get("channel_chat_id")
+        if channel_chat_id:
+            queryset = queryset.filter(channel__chat_id=channel_chat_id)
+        return queryset
+
+    def create(self, request, *args, **kwargs):
+        channel_chat_id = self.kwargs.get("channel_chat_id")
+        if channel_chat_id:
+            channel = Channel.objects.filter(chat_id=channel_chat_id).first()
+            if channel:
+                request.data["channel"] = channel.id
+        return super().create(request, *args, **kwargs)
 
     @action(
         methods=["post"],
