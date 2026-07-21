@@ -1,5 +1,3 @@
-from rest_framework import serializers
-
 from subscription.serializers import SubscriptionSerializer
 
 from .ChannelSerializer import ChannelSerializer

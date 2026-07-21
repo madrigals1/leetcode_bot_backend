@@ -7,7 +7,6 @@ import pytz
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 django.setup()
 
-from channel import types
 from channel.models import Channel, ChannelUser
 from user.models import User
 
