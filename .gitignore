@@ -1,6 +1,3 @@
-# IDE
-.vscode
-
 # Cache
 *.pyc
 .mypy_cache/*
