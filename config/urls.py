@@ -11,12 +11,14 @@ from rest_framework_simplejwt.views import (
 from config import constants
 from config.health_check import health_check
 from config.router import (
-    channel_users_router,
     channel_subscriptions_router,
+    channel_users_router,
     contest_notifications_router,
+)
+from config.router import router as default_router
+from config.router import (
     subscription_notifications_router,
     user_channels_router,
-    router as default_router,
 )
 from scheduler import scheduler
 from utils.misc import only_truthy

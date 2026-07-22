@@ -69,7 +69,9 @@ def refresh_kontests():
         if is_created:
             logger.info("New '%s' Contest - %s at %s was added", site, name, start_time)
         else:
-            logger.info("'%s' Contest - %s at %s already exists", site, name, start_time)
+            logger.info(
+                "'%s' Contest - %s at %s already exists", site, name, start_time
+            )
 
         # Create notifications for Each Subscription
         for subscription in Subscription.objects.filter(

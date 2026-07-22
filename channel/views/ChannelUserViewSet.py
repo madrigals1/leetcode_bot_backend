@@ -21,7 +21,12 @@ class ChannelUserViewSet(CustomModelViewSet):
         "retrieve": ChannelUserReadOnlySerializer,
     }
     filter_backends = [OrderingFilter]
-    ordering_fields = ["user__solved", "user__solved_cml", "user__username", "created_at"]
+    ordering_fields = [
+        "user__solved",
+        "user__solved_cml",
+        "user__username",
+        "created_at",
+    ]
     ordering = ["-user__solved"]
 
     def get_serializer_class(self):
@@ -43,6 +48,7 @@ class ChannelUserViewSet(CustomModelViewSet):
         channel_chat_id = self.kwargs.get("channel_chat_id")
         if channel_chat_id:
             from channel.models import Channel
+
             channel = Channel.objects.filter(chat_id=channel_chat_id).first()
             if channel:
                 request.data["channel"] = channel.id
