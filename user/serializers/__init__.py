@@ -3,5 +3,6 @@ from .ChannelUserCreateResponseSerializer import ChannelUserCreateResponseSerial
 from .ChannelUserCreateSerializer import ChannelUserCreateSerializer
 from .ChannelUserRemoveResponseSerializer import ChannelUserRemoveResponseSerializer
 from .UserRatingSerializer import UserRatingSerializer
+from .UserSimplifiedSerializer import UserSimplifiedSerializer
 from .UserSerializer import UserSerializer
 from .UserUpdateSerializer import UserUpdateSerializer

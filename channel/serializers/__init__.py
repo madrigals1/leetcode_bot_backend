@@ -7,3 +7,4 @@ if True:
     from .ChannelReadOnlySerializer import ChannelReadOnlySerializer
     from .ChannelUserNestedReadOnlySerializer import ChannelUserNestedReadOnlySerializer
     from .ChannelUserReadOnlySerializer import ChannelUserReadOnlySerializer
+    from .ChannelUserSimplifiedSerializer import ChannelUserSimplifiedSerializer
