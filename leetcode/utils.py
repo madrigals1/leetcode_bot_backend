@@ -17,7 +17,9 @@ def convert_submissions(data: RecentSubmissionList) -> List[SubmissionData]:
     return [
         SubmissionData(
             link=f"{constants.LEETCODE_URL}/problems/{submission.titleSlug}/",
-            status=constants.SUBMISSION_STATUS_MAP[submission.statusDisplay],
+            status=constants.SUBMISSION_STATUS_MAP.get(
+                submission.statusDisplay, "Unknown status"
+            ),
             language=language_map[submission.lang],
             name=submission.title,
             time=f"{submission.time} ago",
