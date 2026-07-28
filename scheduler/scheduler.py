@@ -10,6 +10,8 @@ from leetcode.jobs import refresh_kontests, refresh_users_from_leetcode
 
 logger = logging.getLogger(__name__)
 
+KONTESTS_JOB_IDS = ["refresh_kontests", "notify_nearest_contests"]
+
 
 def start_jobs():
     logger.info(
@@ -57,6 +59,13 @@ def start_jobs():
     if constants.SCHEDULER_IS_KONTESTS_ACTIVE:
         scheduler.add_job(**refresh_kontests_kwargs)
         scheduler.add_job(**notify_nearest_contests_kwargs)
+    else:
+        for job_id in KONTESTS_JOB_IDS:
+            try:
+                scheduler.remove_job(job_id, jobstore="default")
+                logger.info("Removed persisted job %s", job_id)
+            except Exception:
+                pass
 
     # And finally start.
     scheduler.start()
