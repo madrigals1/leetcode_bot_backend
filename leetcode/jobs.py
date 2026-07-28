@@ -28,7 +28,6 @@ def refresh_users_from_leetcode():
     for index, user in enumerate(users):
         try:
             user = refresh_user(user, index)
-            logger.info(">>> Refreshed user %s", user.username)
         except LeetcodeUserDoesNotExist:
             logger.warning(
                 ">>> User %s does not exist on LeetCode, skipping", user.username
