@@ -30,8 +30,9 @@ def refresh_users_from_leetcode():
             user = refresh_user(user, index)
         except LeetcodeUserDoesNotExist:
             logger.warning(
-                ">>> User %s does not exist on LeetCode, skipping", user.username
+                "User %s does not exist on LeetCode, deleting", user.username
             )
+            user.delete()
             continue
         except LeetcodeUnknownException:
             logger.warning(
