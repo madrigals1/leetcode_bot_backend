@@ -90,6 +90,9 @@ SCHEDULER_IS_ACTIVE = str_to_bool(os.getenv("SCHEDULER_IS_ACTIVE", "True"))
 SCHEDULER_RUN_IMMEDIATE = SCHEDULER_IS_ACTIVE and str_to_bool(
     os.getenv("SCHEDULER_RUN_IMMEDIATE", "False")
 )
+SCHEDULER_IS_KONTESTS_ACTIVE = str_to_bool(
+    os.getenv("SCHEDULER_IS_KONTESTS_ACTIVE", "True")
+)
 
 # Debugging
 ENABLE_DJANGO_DEBUG_TOOLBAR = DEBUG and str_to_bool(

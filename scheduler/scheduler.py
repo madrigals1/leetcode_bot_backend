@@ -41,13 +41,15 @@ def start_jobs():
 
     if constants.SCHEDULER_RUN_IMMEDIATE:
         refresh_users_from_leetcode_kwargs["next_run_time"] = timezone.now()
-        refresh_kontests_kwargs["next_run_time"] = timezone.now()
-        notify_nearest_contests_kwargs["next_run_time"] = timezone.now()
+        if constants.SCHEDULER_IS_KONTESTS_ACTIVE:
+            refresh_kontests_kwargs["next_run_time"] = timezone.now()
+            notify_nearest_contests_kwargs["next_run_time"] = timezone.now()
 
     # Add tasks to Scheduler
     scheduler.add_job(**refresh_users_from_leetcode_kwargs)
-    scheduler.add_job(**refresh_kontests_kwargs)
-    scheduler.add_job(**notify_nearest_contests_kwargs)
+    if constants.SCHEDULER_IS_KONTESTS_ACTIVE:
+        scheduler.add_job(**refresh_kontests_kwargs)
+        scheduler.add_job(**notify_nearest_contests_kwargs)
 
     # And finally start.
     scheduler.start()
