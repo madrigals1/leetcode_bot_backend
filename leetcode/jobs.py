@@ -30,7 +30,7 @@ def refresh_users_from_leetcode():
         logger.warning("User %s has no channels, deleting", user.username)
         user.delete()
 
-    users = users.filter(channel_users__isnull=False)
+    users = users.filter(channel_users__isnull=False).distinct()
 
     for index, user in enumerate(users):
         try:
