@@ -7,7 +7,10 @@ from django.utils.timezone import make_aware
 from config import constants
 from contest import types
 from contest.models import Contest, ContestNotification
-from leetcode.graphql.exceptions import LeetcodeUserDoesNotExist
+from leetcode.graphql.exceptions import (
+    LeetcodeUnknownException,
+    LeetcodeUserDoesNotExist,
+)
 from leetcode.services import refresh_user
 from subscription import types as subscription_types
 from subscription.models import Subscription
@@ -29,6 +32,11 @@ def refresh_users_from_leetcode():
         except LeetcodeUserDoesNotExist:
             logger.warning(
                 ">>> User %s does not exist on LeetCode, skipping", user.username
+            )
+            continue
+        except LeetcodeUnknownException:
+            logger.warning(
+                ">>> Leetcode exception when refreshing user %s", user.username
             )
             continue
 
