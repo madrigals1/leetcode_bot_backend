@@ -10,7 +10,19 @@ from leetcode.jobs import refresh_kontests, refresh_users_from_leetcode
 
 logger = logging.getLogger(__name__)
 
-KONTESTS_JOB_IDS = ["refresh_kontests", "notify_nearest_contests"]
+
+def _remove_job_safe(scheduler, job_id):
+    from django_apscheduler.models import DjangoJob, DjangoJobExecution
+
+    deleted_count, _ = DjangoJobExecution.objects.filter(job_id=job_id).delete()
+    if deleted_count:
+        logger.info("Deleted %s execution(s) for job %s", deleted_count, job_id)
+    try:
+        scheduler.remove_job(job_id, jobstore="default")
+        logger.info("Removed job %s", job_id)
+    except Exception:
+        DjangoJob.objects.filter(id=job_id).delete()
+        logger.info("Force-removed job %s via ORM", job_id)
 
 
 def start_jobs():
@@ -54,18 +66,16 @@ def start_jobs():
             refresh_kontests_kwargs["next_run_time"] = timezone.now()
             notify_nearest_contests_kwargs["next_run_time"] = timezone.now()
 
+    # Remove stale kontests jobs and their executions before adding new ones
+    if not constants.SCHEDULER_IS_KONTESTS_ACTIVE:
+        for job_id in ["refresh_kontests", "notify_nearest_contests"]:
+            _remove_job_safe(scheduler, job_id)
+
     # Add tasks to Scheduler
     scheduler.add_job(**refresh_users_from_leetcode_kwargs)
     if constants.SCHEDULER_IS_KONTESTS_ACTIVE:
         scheduler.add_job(**refresh_kontests_kwargs)
         scheduler.add_job(**notify_nearest_contests_kwargs)
-    else:
-        for job_id in KONTESTS_JOB_IDS:
-            try:
-                scheduler.remove_job(job_id, jobstore="default")
-                logger.info("Removed persisted job %s", job_id)
-            except Exception:
-                pass
 
     # And finally start.
     scheduler.start()
