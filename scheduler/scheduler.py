@@ -1,3 +1,5 @@
+import logging
+
 from apscheduler.schedulers.background import BackgroundScheduler
 from django.utils import timezone
 from django_apscheduler.jobstores import DjangoJobStore
@@ -6,14 +8,19 @@ from config import constants
 from contest.jobs import notify_nearest_contests
 from leetcode.jobs import refresh_kontests, refresh_users_from_leetcode
 
+logger = logging.getLogger(__name__)
+
 
 def start_jobs():
+    logger.info(
+        "SCHEDULER_IS_KONTESTS_ACTIVE=%s", constants.SCHEDULER_IS_KONTESTS_ACTIVE
+    )
     scheduler = BackgroundScheduler(timezone="Asia/Almaty")
     scheduler.add_jobstore(DjangoJobStore(), "default")
 
     _15_minute_timer = {"month": "*", "day": "*", "hour": "*", "minute": "*/15"}
     _1_hour_timer = {"month": "*", "day": "*", "hour": "*/1"}
-    _1_minute_timer = {"month": "*", "day": "*", "hour": "*", "minute": "*/1"}
+    _1_day_timer = {"month": "*", "day": "*/1", "hour": "*", "minute": "*"}
 
     refresh_users_from_leetcode_kwargs = {
         "func": refresh_users_from_leetcode,
@@ -34,7 +41,7 @@ def start_jobs():
     notify_nearest_contests_kwargs = {
         "func": notify_nearest_contests,
         "trigger": "cron",
-        **_1_minute_timer,
+        **_1_day_timer,
         "id": "notify_nearest_contests",
         "replace_existing": True,
     }
