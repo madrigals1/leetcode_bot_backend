@@ -32,14 +32,14 @@ def start_jobs():
     scheduler = BackgroundScheduler(timezone="Asia/Almaty")
     scheduler.add_jobstore(DjangoJobStore(), "default")
 
-    _15_minute_timer = {"month": "*", "day": "*", "hour": "*", "minute": "*/15"}
+    _30_minute_timer = {"month": "*", "day": "*", "hour": "*", "minute": "*/30"}
     _1_hour_timer = {"month": "*", "day": "*", "hour": "*/1"}
     _1_day_timer = {"month": "*", "day": "*", "hour": "8", "minute": "0"}
 
     refresh_users_from_leetcode_kwargs = {
         "func": refresh_users_from_leetcode,
         "trigger": "cron",
-        **_15_minute_timer,
+        **_30_minute_timer,
         "id": "refresh_users_from_leetcode",
         "replace_existing": True,
     }
