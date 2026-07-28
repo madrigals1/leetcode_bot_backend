@@ -20,7 +20,7 @@ def start_jobs():
 
     _15_minute_timer = {"month": "*", "day": "*", "hour": "*", "minute": "*/15"}
     _1_hour_timer = {"month": "*", "day": "*", "hour": "*/1"}
-    _1_day_timer = {"month": "*", "day": "*/1", "hour": "*", "minute": "*"}
+    _1_day_timer = {"month": "*", "day": "*", "hour": "8", "minute": "0"}
 
     refresh_users_from_leetcode_kwargs = {
         "func": refresh_users_from_leetcode,
