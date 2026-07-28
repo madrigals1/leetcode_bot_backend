@@ -26,9 +26,6 @@ def _remove_job_safe(scheduler, job_id):
 
 
 def start_jobs():
-    logger.info(
-        "SCHEDULER_IS_KONTESTS_ACTIVE=%s", constants.SCHEDULER_IS_KONTESTS_ACTIVE
-    )
     scheduler = BackgroundScheduler(timezone="Asia/Almaty")
     scheduler.add_jobstore(DjangoJobStore(), "default")
 

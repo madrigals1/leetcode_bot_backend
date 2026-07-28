@@ -42,9 +42,7 @@ def refresh_users_from_leetcode():
             user.delete()
             continue
         except LeetcodeUnknownException:
-            logger.warning(
-                ">>> Leetcode exception when refreshing user %s", user.username
-            )
+            logger.warning("Leetcode exception when refreshing user %s", user.username)
             continue
 
 
