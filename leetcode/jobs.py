@@ -25,6 +25,13 @@ def refresh_users_from_leetcode():
 
     users = User.objects.only("username").order_by("created_at")
 
+    orphaned = users.filter(channel_users__isnull=True)
+    for user in orphaned:
+        logger.warning("User %s has no channels, deleting", user.username)
+        user.delete()
+
+    users = users.filter(channel_users__isnull=False)
+
     for index, user in enumerate(users):
         try:
             user = refresh_user(user, index)
