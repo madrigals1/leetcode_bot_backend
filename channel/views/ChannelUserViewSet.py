@@ -149,9 +149,11 @@ class ChannelUserViewSet(CustomModelViewSet):
 
         my_placement = None
         nearest_above = None
+        my_solved = None
         for index, user in enumerate(users):
             if user.username == my_claim.leetcode_username:
                 my_placement = index + 1
+                my_solved = user.solved
                 if index > 0:
                     prev = users[index - 1]
                     nearest_above = {
@@ -161,10 +163,15 @@ class ChannelUserViewSet(CustomModelViewSet):
                     }
                 break
 
+        solved_to_next = (
+            nearest_above["solved"] - my_solved if nearest_above else 0
+        )
+
         response_serializer = RankResponseSerializer(
             data={
                 "placement": my_placement,
                 "nearest_above": nearest_above,
+                "solved_to_next": solved_to_next,
             }
         )
         response_serializer.is_valid()
