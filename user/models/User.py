@@ -18,13 +18,6 @@ class User(BaseModel):
     data = models.JSONField(default=dict)
     solved = models.IntegerField(default=0)
     solved_cml = models.FloatField(default=0)
-    telegram_username = models.CharField(
-        max_length=32,
-        blank=True,
-        null=True,
-        unique=True,
-        db_index=True,
-    )
 
     def __str__(self):
         return f"User - {self.username}"  # type: ignore[attr-defined]
