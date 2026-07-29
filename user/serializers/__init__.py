@@ -4,6 +4,8 @@ from .ChannelUserCreateSerializer import ChannelUserCreateSerializer
 from .ChannelUserRemoveResponseSerializer import ChannelUserRemoveResponseSerializer
 from .IamResponseSerializer import IamResponseSerializer
 from .IamSerializer import IamSerializer
+from .RankRequestSerializer import RankRequestSerializer
+from .RankResponseSerializer import RankResponseSerializer
 from .UserRatingSerializer import UserRatingSerializer
 from .UserSimplifiedSerializer import UserSimplifiedSerializer
 from .UserSerializer import UserSerializer

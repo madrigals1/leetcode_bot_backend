@@ -12,7 +12,12 @@ from channel.serializers import (
 )
 from meta.views import CustomModelViewSet
 from user.models import TelegramUserClaim, User
-from user.serializers import IamResponseSerializer, IamSerializer
+from user.serializers import (
+    IamResponseSerializer,
+    IamSerializer,
+    RankRequestSerializer,
+    RankResponseSerializer,
+)
 
 
 class ChannelUserViewSet(CustomModelViewSet):
@@ -110,16 +115,15 @@ class ChannelUserViewSet(CustomModelViewSet):
 
     @action(
         detail=False,
-        methods=["get"],
+        methods=["post"],
         url_path="rank",
+        serializer_class=RankRequestSerializer,
     )
     def rank(self, request, channel_chat_id=None):
-        telegram_username = request.query_params.get("telegram_username")
-        if not telegram_username:
-            return Response(
-                {"error": "telegram_username query parameter is required"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        serializer = RankRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        telegram_username = serializer.validated_data["telegram_username"]
 
         my_claim = TelegramUserClaim.objects.filter(
             chat_id=channel_chat_id, telegram_username=telegram_username
@@ -130,12 +134,15 @@ class ChannelUserViewSet(CustomModelViewSet):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        leetcode_usernames = TelegramUserClaim.objects.filter(
-            chat_id=channel_chat_id
-        ).values_list("leetcode_username", flat=True)
+        channel = Channel.objects.filter(chat_id=channel_chat_id).first()
+        if not channel:
+            return Response(
+                {"error": "Channel not found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
         users = list(
-            User.objects.filter(username__in=leetcode_usernames).order_by(
+            User.objects.filter(channel_users__channel=channel).order_by(
                 "-solved", "username"
             )
         )
@@ -154,11 +161,15 @@ class ChannelUserViewSet(CustomModelViewSet):
                     }
                 break
 
-        return Response(
-            {
+        response_serializer = RankResponseSerializer(
+            data={
                 "placement": my_placement,
                 "nearest_above": nearest_above,
-            },
+            }
+        )
+        response_serializer.is_valid()
+        return Response(
+            response_serializer.data,
             status=status.HTTP_200_OK,
         )
 

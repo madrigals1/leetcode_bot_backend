@@ -1,0 +1,12 @@
+from rest_framework import serializers
+
+
+class NearestAboveSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    solved = serializers.IntegerField()
+    solved_cml = serializers.FloatField()
+
+
+class RankResponseSerializer(serializers.Serializer):
+    placement = serializers.IntegerField()
+    nearest_above = NearestAboveSerializer(allow_null=True)
