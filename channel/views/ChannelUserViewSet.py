@@ -1,8 +1,9 @@
+from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
-from channel.models import ChannelUser
+from channel.models import Channel, ChannelUser
 from channel.serializers import (
     ChannelUserNestedReadOnlySerializer,
     ChannelUserReadOnlySerializer,
@@ -10,6 +11,8 @@ from channel.serializers import (
     ChannelUserSimplifiedSerializer,
 )
 from meta.views import CustomModelViewSet
+from user.models import TelegramUserClaim, User
+from user.serializers import IamResponseSerializer, IamSerializer
 
 
 class ChannelUserViewSet(CustomModelViewSet):
@@ -59,6 +62,80 @@ class ChannelUserViewSet(CustomModelViewSet):
         if user_pk:
             request.data["user"] = user_pk
         return super().create(request, *args, **kwargs)
+
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path="iam",
+        serializer_class=IamSerializer,
+    )
+    def iam(self, request, channel_chat_id=None):
+        serializer = IamSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        telegram_username = serializer.validated_data["telegram_username"]
+        leetcode_username = serializer.validated_data["leetcode_username"]
+
+        user, user_created = User.objects.get_or_create(username=leetcode_username)
+
+        claim, claim_created = TelegramUserClaim.objects.update_or_create(
+            telegram_username=telegram_username,
+            defaults={
+                "leetcode_username": leetcode_username,
+                "chat_id": channel_chat_id,
+            },
+        )
+
+        channel, channel_created = Channel.objects.get_or_create(
+            chat_id=channel_chat_id
+        )
+        ChannelUser.objects.get_or_create(user=user, channel=channel)
+
+        response_data = {
+            "message": (
+                f"Telegram user @{telegram_username} is now associated with "
+                f"LeetCode user '{leetcode_username}'"
+            ),
+            "telegram_username": telegram_username,
+            "leetcode_username": leetcode_username,
+            "chat_id": channel_chat_id,
+            "claim_created": claim_created,
+        }
+
+        response_serializer = IamResponseSerializer(response_data)
+        return Response(
+            response_serializer.data,
+            status=status.HTTP_201_CREATED if claim_created else status.HTTP_200_OK,
+        )
+
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="rank",
+    )
+    def rank(self, request, channel_chat_id=None):
+        leetcode_usernames = TelegramUserClaim.objects.filter(
+            chat_id=channel_chat_id
+        ).values_list("leetcode_username", flat=True)
+
+        users = User.objects.filter(username__in=leetcode_usernames).order_by(
+            "-solved", "username"
+        )
+
+        placement = 1
+        ranked_users = []
+        for user in users:
+            ranked_users.append(
+                {
+                    "placement": placement,
+                    "username": user.username,
+                    "solved": user.solved,
+                    "solved_cml": user.solved_cml,
+                }
+            )
+            placement += 1
+
+        return Response(ranked_users, status=status.HTTP_200_OK)
 
     @action(detail=False, methods=["get"])
     def simplified(self, request, *args, **kwargs):
