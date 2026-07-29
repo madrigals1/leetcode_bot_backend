@@ -2,6 +2,8 @@ from .AuthSerializer import UserLoginSerializer
 from .ChannelUserCreateResponseSerializer import ChannelUserCreateResponseSerializer
 from .ChannelUserCreateSerializer import ChannelUserCreateSerializer
 from .ChannelUserRemoveResponseSerializer import ChannelUserRemoveResponseSerializer
+from .IamResponseSerializer import IamResponseSerializer
+from .IamSerializer import IamSerializer
 from .UserRatingSerializer import UserRatingSerializer
 from .UserSimplifiedSerializer import UserSimplifiedSerializer
 from .UserSerializer import UserSerializer
