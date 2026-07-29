@@ -114,28 +114,53 @@ class ChannelUserViewSet(CustomModelViewSet):
         url_path="rank",
     )
     def rank(self, request, channel_chat_id=None):
+        telegram_username = request.query_params.get("telegram_username")
+        if not telegram_username:
+            return Response(
+                {"error": "telegram_username query parameter is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        my_claim = TelegramUserClaim.objects.filter(
+            chat_id=channel_chat_id, telegram_username=telegram_username
+        ).first()
+        if not my_claim:
+            return Response(
+                {"error": "You have not claimed any LeetCode account in this chat"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
         leetcode_usernames = TelegramUserClaim.objects.filter(
             chat_id=channel_chat_id
         ).values_list("leetcode_username", flat=True)
 
-        users = User.objects.filter(username__in=leetcode_usernames).order_by(
-            "-solved", "username"
+        users = list(
+            User.objects.filter(username__in=leetcode_usernames).order_by(
+                "-solved", "username"
+            )
         )
 
-        placement = 1
-        ranked_users = []
-        for user in users:
-            ranked_users.append(
-                {
-                    "placement": placement,
-                    "username": user.username,
-                    "solved": user.solved,
-                    "solved_cml": user.solved_cml,
-                }
-            )
-            placement += 1
+        my_placement = None
+        nearest_above = None
+        for index, user in enumerate(users):
+            if user.username == my_claim.leetcode_username:
+                my_placement = index + 1
+                if index > 0:
+                    prev = users[index - 1]
+                    nearest_above = {
+                        "username": prev.username,
+                        "solved": prev.solved,
+                        "solved_cml": prev.solved_cml,
+                    }
+                break
 
-        return Response(ranked_users, status=status.HTTP_200_OK)
+        return Response(
+            {
+                "placement": my_placement,
+                "nearest_above": nearest_above,
+            },
+            status=status.HTTP_200_OK,
+        )
 
     @action(detail=False, methods=["get"])
     def simplified(self, request, *args, **kwargs):
