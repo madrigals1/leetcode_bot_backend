@@ -170,6 +170,8 @@ class ChannelUserViewSet(CustomModelViewSet):
 
         response_serializer = RankResponseSerializer(
             data={
+                "leetcode_username": my_claim.leetcode_username,
+                "solved": my_solved,
                 "placement": my_placement,
                 "nearest_above": nearest_above,
                 "solved_to_next": solved_to_next,
