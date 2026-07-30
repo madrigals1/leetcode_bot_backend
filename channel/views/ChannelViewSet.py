@@ -64,9 +64,10 @@ class ChannelViewSet(CustomModelViewSet):
         url_path="refresh",
         serializer_class=None,
     )
-    def refresh(self, request, pk=None):
+    def refresh(self, request, **kwargs):
+        chat_id = self.kwargs.get("chat_id")
         channel = Channel.objects.prefetch_related("channel_users__user").get(
-            chat_id=pk
+            chat_id=chat_id
         )
 
         for index, channel_user in enumerate(channel.channel_users.all()):
@@ -85,12 +86,12 @@ class ChannelViewSet(CustomModelViewSet):
         url_path="subscribe",
         serializer_class=SubscriptionTypeSerializer,
     )
-    def subscribe(self, request, pk=None):
+    def subscribe(self, request, **kwargs):
         serializer = SubscriptionTypeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         try:
-            channel = Channel.objects.get(chat_id=pk)
+            channel = Channel.objects.get(chat_id=self.kwargs.get("chat_id"))
             subscription = Subscription.objects.create(
                 channel_id=channel.id, type=serializer.data["type"]
             )
@@ -111,12 +112,12 @@ class ChannelViewSet(CustomModelViewSet):
         url_path="unsubscribe",
         serializer_class=SubscriptionTypeSerializer,
     )
-    def unsubscribe(self, request, pk=None):
+    def unsubscribe(self, request, **kwargs):
         serializer = SubscriptionTypeSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         try:
-            channel = Channel.objects.get(chat_id=pk)
+            channel = Channel.objects.get(chat_id=self.kwargs.get("chat_id"))
             subscription = Subscription.objects.get(
                 channel_id=channel.id, type=serializer.data["type"]
             )
