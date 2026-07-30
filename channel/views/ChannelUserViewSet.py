@@ -3,6 +3,8 @@ from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
+from django.shortcuts import get_object_or_404
+
 from channel.models import Channel, ChannelUser
 from meta.errors import ErrorCode, ErrorResponse
 from channel.serializers import (
@@ -40,6 +42,15 @@ class ChannelUserViewSet(CustomModelViewSet):
         "created_at",
     ]
     ordering = ["-user__solved"]
+
+    def get_object(self):
+        pk = self.kwargs.get("pk")
+        if pk and not pk.isdigit():
+            filters = {"user__username": pk}
+            if self.kwargs.get("channel_chat_id"):
+                filters["channel__chat_id"] = self.kwargs["channel_chat_id"]
+            return get_object_or_404(ChannelUser, **filters)
+        return super().get_object()
 
     def get_serializer_class(self):
         if self.kwargs.get("channel_chat_id"):
