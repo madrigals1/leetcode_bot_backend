@@ -9,6 +9,7 @@ from rest_framework.response import Response
 
 from channel.models import Channel, ChannelUser
 from leetcode.services import refresh_user
+from meta.errors import ErrorCode, ErrorResponse
 from meta.views import CustomModelViewSet
 from user.models import User
 from user.serializers import (
@@ -121,9 +122,10 @@ class UserViewSet(CustomModelViewSet):
                 status=status.HTTP_200_OK,
             )
         except Exception as e:
-            return Response(
-                {"error": f"Failed to refresh user: {str(e)}"},
-                status=status.HTTP_400_BAD_REQUEST,
+            return ErrorResponse(
+                ErrorCode.USER_REFRESH_FAILED,
+                reason=f"Failed to refresh user: {str(e)}",
+                http_status=status.HTTP_400_BAD_REQUEST,
             )
 
     @action(
@@ -187,9 +189,10 @@ class UserViewSet(CustomModelViewSet):
                 ),
             )
         except Exception as e:
-            return Response(
-                {"error": f"Failed to add user to channel: {str(e)}"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            return ErrorResponse(
+                ErrorCode.ADD_USER_TO_CHANNEL_FAILED,
+                reason=f"Failed to add user to channel: {str(e)}",
+                http_status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
     @action(
@@ -215,18 +218,20 @@ class UserViewSet(CustomModelViewSet):
         try:
             user = User.objects.get(username=username)
         except User.DoesNotExist:
-            return Response(
-                {"error": f"User with username '{username}' does not exist."},
-                status=status.HTTP_404_NOT_FOUND,
+            return ErrorResponse(
+                ErrorCode.USER_NOT_FOUND,
+                reason=f"User with username '{username}' does not exist.",
+                http_status=status.HTTP_404_NOT_FOUND,
             )
 
         # Check if channel exists
         try:
             channel = Channel.objects.get(chat_id=chat_id)
         except Channel.DoesNotExist:
-            return Response(
-                {"error": f"Channel with chat_id '{chat_id}' does not exist."},
-                status=status.HTTP_404_NOT_FOUND,
+            return ErrorResponse(
+                ErrorCode.CHANNEL_NOT_FOUND,
+                reason=f"Channel with chat_id '{chat_id}' does not exist.",
+                http_status=status.HTTP_404_NOT_FOUND,
             )
 
         # Try to remove ChannelUser relationship
@@ -293,7 +298,8 @@ class UserViewSet(CustomModelViewSet):
                 status=status.HTTP_200_OK,
             )
         except Exception as e:
-            return Response(
-                {"error": f"Failed to retrieve avatar: {str(e)}"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            return ErrorResponse(
+                ErrorCode.AVATAR_RETRIEVAL_FAILED,
+                reason=f"Failed to retrieve avatar: {str(e)}",
+                http_status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

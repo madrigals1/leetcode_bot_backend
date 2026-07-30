@@ -5,6 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from channel.models import Channel
+from meta.errors import ErrorCode, ErrorResponse
 from meta.views import CustomModelViewSet
 from subscription.models import Subscription
 from subscription.serializers import (
@@ -55,4 +56,7 @@ class SubscriptionViewSet(CustomModelViewSet):
             subscription.delete()
             return Response(data={"detail": "success"}, status=status.HTTP_200_OK)
         except Subscription.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            return ErrorResponse(
+                ErrorCode.SUBSCRIPTION_NOT_FOUND,
+                http_status=status.HTTP_404_NOT_FOUND,
+            )

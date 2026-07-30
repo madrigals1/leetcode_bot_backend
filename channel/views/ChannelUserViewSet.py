@@ -4,6 +4,7 @@ from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
 from channel.models import Channel, ChannelUser
+from meta.errors import ErrorCode, ErrorResponse
 from channel.serializers import (
     ChannelUserNestedReadOnlySerializer,
     ChannelUserReadOnlySerializer,
@@ -129,16 +130,16 @@ class ChannelUserViewSet(CustomModelViewSet):
             chat_id=channel_chat_id, telegram_username=telegram_username
         ).first()
         if not my_claim:
-            return Response(
-                {"error": "You have not claimed any LeetCode account in this chat"},
-                status=status.HTTP_404_NOT_FOUND,
+            return ErrorResponse(
+                ErrorCode.TELEGRAM_USER_HAS_NO_CLAIM,
+                http_status=status.HTTP_404_NOT_FOUND,
             )
 
         channel = Channel.objects.filter(chat_id=channel_chat_id).first()
         if not channel:
-            return Response(
-                {"error": "Channel not found"},
-                status=status.HTTP_404_NOT_FOUND,
+            return ErrorResponse(
+                ErrorCode.CHANNEL_NOT_FOUND,
+                http_status=status.HTTP_404_NOT_FOUND,
             )
 
         users = list(

@@ -8,6 +8,8 @@ from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
+from meta.errors import ErrorCode, ErrorResponse
+
 from user.serializers.AuthSerializer import UserLoginSerializer
 from user.serializers.UserSerializer import UserSerializer
 
@@ -55,7 +57,17 @@ class AuthViewSet(GenericViewSet):
                 status=status.HTTP_200_OK,
             )
 
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        errors = serializer.errors
+        non_field_errors = errors.get("non_field_errors", [])
+        if non_field_errors:
+            msg = str(non_field_errors[0])
+            if msg == "Invalid credentials":
+                return ErrorResponse(ErrorCode.INVALID_CREDENTIALS, http_status=status.HTTP_400_BAD_REQUEST)
+            elif msg == "User account is disabled":
+                return ErrorResponse(ErrorCode.USER_ACCOUNT_DISABLED, http_status=status.HTTP_400_BAD_REQUEST)
+            elif msg == "Must include username and password":
+                return ErrorResponse(ErrorCode.MISSING_USERNAME_PASSWORD, http_status=status.HTTP_400_BAD_REQUEST)
+        return ErrorResponse("VALIDATION_ERROR", reason=str(errors), http_status=status.HTTP_400_BAD_REQUEST)
 
     @action(
         detail=False,
@@ -101,19 +113,19 @@ class AuthViewSet(GenericViewSet):
                     {"message": "Logout successful"}, status=status.HTTP_200_OK
                 )
             else:
-                return Response(
-                    {
-                        "error": "Either 'refresh_token' or 'logout_all: true' is required",
+                return ErrorResponse(
+                    ErrorCode.INVALID_LOGOUT_REQUEST,
+                    http_status=status.HTTP_400_BAD_REQUEST,
+                    extra={
                         "example": {
                             "refresh_token": "your_refresh_token",
                             "logout_all": True,
                         },
                     },
-                    status=status.HTTP_400_BAD_REQUEST,
                 )
         except Exception as e:
             logger.error("Logout error: %s", e)
-            return Response(
-                {"error": "Invalid token or logout failed"},
-                status=status.HTTP_400_BAD_REQUEST,
+            return ErrorResponse(
+                ErrorCode.LOGOUT_FAILED,
+                http_status=status.HTTP_400_BAD_REQUEST,
             )

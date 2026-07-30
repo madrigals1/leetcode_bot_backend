@@ -9,6 +9,7 @@ from channel.serializers import (
     ChannelGetOrCreateResponseSerializer,
     ChannelSerializer,
 )
+from meta.errors import ErrorCode, ErrorResponse
 from channel.serializers.ChannelReadOnlySerializer import ChannelReadOnlySerializer
 from leetcode.graphql.exceptions import LeetcodeUserDoesNotExist
 from leetcode.services import refresh_user
@@ -99,8 +100,9 @@ class ChannelViewSet(CustomModelViewSet):
 
             return Response(data=serializer.data, status=status.HTTP_200_OK)
         except IntegrityError:
-            return Response(
-                data={"detail": "Already exists"}, status=status.HTTP_400_BAD_REQUEST
+            return ErrorResponse(
+                ErrorCode.SUBSCRIPTION_ALREADY_EXISTS,
+                http_status=status.HTTP_400_BAD_REQUEST,
             )
 
     @action(
@@ -122,4 +124,7 @@ class ChannelViewSet(CustomModelViewSet):
 
             return Response(data={"detail": "Unsubscribed"}, status=status.HTTP_200_OK)
         except Subscription.DoesNotExist:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            return ErrorResponse(
+                ErrorCode.SUBSCRIPTION_NOT_FOUND,
+                http_status=status.HTTP_404_NOT_FOUND,
+            )
