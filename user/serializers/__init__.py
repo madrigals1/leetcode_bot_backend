@@ -9,4 +9,5 @@ from .RankResponseSerializer import RankResponseSerializer
 from .UserRatingSerializer import UserRatingSerializer
 from .UserSimplifiedSerializer import UserSimplifiedSerializer
 from .UserSerializer import UserSerializer
+from .ClaimSerializer import ClaimSerializer
 from .UserUpdateSerializer import UserUpdateSerializer
