@@ -13,7 +13,7 @@ def refresh_user(user, index: int = 0, should_save: bool = True):
     user.solved_cml = leetcode_data.computed.problemsSolved.cumulative
 
     if should_save:
-        user.save()
+        user.save(update_fields=["data", "solved", "solved_cml", "updated_at"])
         logger.info("%d Refreshed user %s", index + 1, user.username)
 
     return user
