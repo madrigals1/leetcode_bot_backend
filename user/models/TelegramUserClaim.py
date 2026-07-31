@@ -8,7 +8,6 @@ class TelegramUserClaim(BaseModel):
         max_length=32,
         blank=False,
         null=False,
-        unique=True,
         db_index=True,
     )
     leetcode_username = models.CharField(
@@ -29,3 +28,9 @@ class TelegramUserClaim(BaseModel):
 
     class Meta:
         ordering = BaseModel.Meta.ordering
+        constraints = [
+            models.UniqueConstraint(
+                fields=["telegram_username", "chat_id"],
+                name="unique_telegram_username_chat_id",
+            ),
+        ]

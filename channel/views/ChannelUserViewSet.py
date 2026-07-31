@@ -97,9 +97,9 @@ class ChannelUserViewSet(CustomModelViewSet):
 
         claim, claim_created = TelegramUserClaim.objects.update_or_create(
             telegram_username=telegram_username,
+            chat_id=channel_chat_id,
             defaults={
                 "leetcode_username": leetcode_username,
-                "chat_id": channel_chat_id,
             },
         )
 
