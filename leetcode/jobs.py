@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 def refresh_users_from_leetcode():
     from user.models import User
 
-    users = User.objects.only("username").order_by("created_at")
+    users = User.objects.only("username").order_by("updated_at")
 
     orphaned = users.filter(channel_users__isnull=True)
     for user in orphaned:
