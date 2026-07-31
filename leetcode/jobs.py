@@ -5,6 +5,7 @@ import requests
 from django.utils.timezone import make_aware
 
 from config import constants
+from channel.models import Channel
 from contest import types
 from contest.models import Contest, ContestNotification
 from leetcode.graphql.exceptions import (
@@ -29,6 +30,11 @@ def refresh_users_from_leetcode():
     for user in orphaned:
         logger.warning("User %s has no channels, deleting", user.username)
         user.delete()
+
+    empty_channels = Channel.objects.filter(channel_users__isnull=True)
+    for channel in empty_channels:
+        logger.warning("Channel %s has no users, deleting", channel.chat_id)
+        channel.delete()
 
     users = users.filter(channel_users__isnull=False).distinct()
 
