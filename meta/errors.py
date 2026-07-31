@@ -32,7 +32,7 @@ _ERROR_MESSAGES = {
     ErrorCode.INVALID_CREDENTIALS: "Invalid credentials",
     ErrorCode.USER_ACCOUNT_DISABLED: "User account is disabled",
     ErrorCode.MISSING_USERNAME_PASSWORD: "Must include username and password",
-    ErrorCode.TELEGRAM_USER_HAS_NO_CLAIM: "You have not claimed any LeetCode account in this chat",
+    ErrorCode.TELEGRAM_USER_HAS_NO_CLAIM: "You are not tracking any LeetCode account in this chat",
     ErrorCode.SUBSCRIPTION_ALREADY_EXISTS: "Subscription already exists",
     ErrorCode.SUBSCRIPTION_NOT_FOUND: "Subscription not found",
     ErrorCode.USER_NOT_ON_LEETCODE: "User not found on LeetCode",

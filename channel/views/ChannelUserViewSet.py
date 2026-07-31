@@ -14,12 +14,12 @@ from channel.serializers import (
     ChannelUserSimplifiedSerializer,
 )
 from meta.views import CustomModelViewSet
-from user.models import TelegramUserClaim, User
+from user.models import UserTrack, User
 from user.serializers import (
-    IamResponseSerializer,
-    IamSerializer,
     RankRequestSerializer,
     RankResponseSerializer,
+    TrackRequestSerializer,
+    TrackResponseSerializer,
 )
 
 
@@ -84,10 +84,10 @@ class ChannelUserViewSet(CustomModelViewSet):
         detail=False,
         methods=["post"],
         url_path="track",
-        serializer_class=IamSerializer,
+        serializer_class=TrackRequestSerializer,
     )
     def track(self, request, channel_chat_id=None):
-        serializer = IamSerializer(data=request.data)
+        serializer = TrackRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         telegram_username = serializer.validated_data["telegram_username"]
@@ -95,7 +95,7 @@ class ChannelUserViewSet(CustomModelViewSet):
 
         user, user_created = User.objects.get_or_create(username=leetcode_username)
 
-        claim, claim_created = TelegramUserClaim.objects.update_or_create(
+        track, track_created = UserTrack.objects.update_or_create(
             telegram_username=telegram_username,
             chat_id=channel_chat_id,
             defaults={
@@ -116,13 +116,15 @@ class ChannelUserViewSet(CustomModelViewSet):
             "telegram_username": telegram_username,
             "leetcode_username": leetcode_username,
             "chat_id": channel_chat_id,
-            "claim_created": claim_created,
+            "track_created": track_created,
         }
 
-        response_serializer = IamResponseSerializer(response_data)
+        response_serializer = TrackResponseSerializer(response_data)
         return Response(
             response_serializer.data,
-            status=status.HTTP_201_CREATED if claim_created else status.HTTP_200_OK,
+            status=(
+                status.HTTP_201_CREATED if track_created else status.HTTP_200_OK
+            ),
         )
 
     @action(
@@ -137,10 +139,10 @@ class ChannelUserViewSet(CustomModelViewSet):
 
         telegram_username = serializer.validated_data["telegram_username"]
 
-        my_claim = TelegramUserClaim.objects.filter(
+        my_track = UserTrack.objects.filter(
             chat_id=channel_chat_id, telegram_username=telegram_username
         ).first()
-        if not my_claim:
+        if not my_track:
             return ErrorResponse(
                 ErrorCode.TELEGRAM_USER_HAS_NO_CLAIM,
                 http_status=status.HTTP_404_NOT_FOUND,
@@ -164,7 +166,7 @@ class ChannelUserViewSet(CustomModelViewSet):
         my_solved = None
         my_solved_cml = None
         for index, user in enumerate(users):
-            if user.username == my_claim.leetcode_username:
+            if user.username == my_track.leetcode_username:
                 my_placement = index + 1
                 my_solved = user.solved
                 my_solved_cml = user.solved_cml
@@ -183,7 +185,7 @@ class ChannelUserViewSet(CustomModelViewSet):
 
         response_serializer = RankResponseSerializer(
             data={
-                "leetcode_username": my_claim.leetcode_username,
+                "leetcode_username": my_track.leetcode_username,
                 "solved": my_solved,
                 "solved_cml": my_solved_cml,
                 "placement": my_placement,

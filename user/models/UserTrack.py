@@ -3,7 +3,7 @@ from django.db import models
 from meta.models import BaseModel
 
 
-class TelegramUserClaim(BaseModel):
+class UserTrack(BaseModel):
     telegram_username = models.CharField(
         max_length=32,
         blank=False,

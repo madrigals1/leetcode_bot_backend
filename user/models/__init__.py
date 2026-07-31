@@ -1,2 +1,2 @@
-from .TelegramUserClaim import TelegramUserClaim
+from .UserTrack import UserTrack
 from .User import User

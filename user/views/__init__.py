@@ -1,3 +1,3 @@
 from .AuthViewSet import AuthViewSet
-from .ClaimViewSet import ClaimViewSet
+from .TrackViewSet import TrackViewSet
 from .UserViewSet import UserViewSet

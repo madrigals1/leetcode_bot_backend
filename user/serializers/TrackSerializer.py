@@ -1,18 +1,18 @@
 from rest_framework import serializers
 
-from user.models import TelegramUserClaim
+from user.models import UserTrack
 
 
-class ClaimSerializer(serializers.ModelSerializer):
+class TrackSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(read_only=True)
     url = serializers.HyperlinkedIdentityField(
-        view_name="claim-detail",
+        view_name="track-detail",
     )
     created_at = serializers.DateTimeField(read_only=True)
     updated_at = serializers.DateTimeField(read_only=True)
 
     class Meta:
-        model = TelegramUserClaim
+        model = UserTrack
         fields = [
             "id",
             "url",

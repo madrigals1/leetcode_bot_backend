@@ -36,10 +36,10 @@ user_channels_router.register(
 )
 
 # --------------------------------------------------------------------------------------
-# claims
+# tracks
 # --------------------------------------------------------------------------------------
 
-router.register(r"claims", user_views.ClaimViewSet, basename="claim")
+router.register(r"tracks", user_views.TrackViewSet, basename="track")
 
 # --------------------------------------------------------------------------------------
 # subscription
