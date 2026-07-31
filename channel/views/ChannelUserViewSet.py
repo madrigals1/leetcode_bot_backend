@@ -83,10 +83,10 @@ class ChannelUserViewSet(CustomModelViewSet):
     @action(
         detail=False,
         methods=["post"],
-        url_path="iam",
+        url_path="track",
         serializer_class=IamSerializer,
     )
-    def iam(self, request, channel_chat_id=None):
+    def track(self, request, channel_chat_id=None):
         serializer = IamSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
