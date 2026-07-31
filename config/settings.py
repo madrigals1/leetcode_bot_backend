@@ -11,6 +11,20 @@ CSRF_TRUSTED_ORIGINS = constants.CSRF_TRUSTED_ORIGINS
 ALLOWED_HOSTS = constants.ALLOWED_HOSTS
 APPEND_SLASH = True
 
+# Sentry
+if constants.SENTRY_DSN:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+
+    sentry_sdk.init(
+        dsn=constants.SENTRY_DSN,
+        integrations=[DjangoIntegration()],
+        traces_sample_rate=0.25,
+        profiles_sample_rate=0.25,
+        environment="production" if not DEBUG else "development",
+        send_default_pii=True,
+    )
+
 # CORS
 CORS_ALLOW_ALL_ORIGINS = constants.CORS_ALLOW_ALL_ORIGINS
 CORS_ALLOWED_ORIGINS = constants.CORS_ALLOWED_ORIGINS

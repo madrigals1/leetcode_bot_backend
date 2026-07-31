@@ -98,3 +98,6 @@ SCHEDULER_IS_KONTESTS_ACTIVE = str_to_bool(
 ENABLE_DJANGO_DEBUG_TOOLBAR = DEBUG and str_to_bool(
     os.getenv("ENABLE_DJANGO_DEBUG_TOOLBAR", "False")
 )
+
+# Sentry
+SENTRY_DSN = os.getenv("SENTRY_DSN", "")

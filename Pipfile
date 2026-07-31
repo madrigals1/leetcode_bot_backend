@@ -21,6 +21,7 @@ django-apscheduler = "0.7.0"
 jsonpickle = "4.1.2"
 djangorestframework-simplejwt = "5.5.1"
 drf-nested-routers = "0.95.0"
+sentry-sdk = "2.66.1"
 
 [dev-packages]
 black = "26.5.1"
