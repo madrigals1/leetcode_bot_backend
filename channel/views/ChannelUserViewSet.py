@@ -162,10 +162,12 @@ class ChannelUserViewSet(CustomModelViewSet):
         my_placement = None
         nearest_above = None
         my_solved = None
+        my_solved_cml = None
         for index, user in enumerate(users):
             if user.username == my_claim.leetcode_username:
                 my_placement = index + 1
                 my_solved = user.solved
+                my_solved_cml = user.solved_cml
                 if index > 0:
                     prev = users[index - 1]
                     nearest_above = {
@@ -183,6 +185,7 @@ class ChannelUserViewSet(CustomModelViewSet):
             data={
                 "leetcode_username": my_claim.leetcode_username,
                 "solved": my_solved,
+                "solved_cml": my_solved_cml,
                 "placement": my_placement,
                 "nearest_above": nearest_above,
                 "solved_to_next": solved_to_next,
