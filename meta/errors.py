@@ -26,6 +26,7 @@ class ErrorCode:
     SUBSCRIPTION_NOT_FOUND = "SUBSCRIPTION_NOT_FOUND"
     USER_NOT_FOUND_IN_LEETCODE = "USER_NOT_FOUND_IN_LEETCODE"
     USER_NOT_FOUND_IN_DATABASE = "USER_NOT_FOUND_IN_DATABASE"
+    USER_ALREADY_IN_CHANNEL = "USER_ALREADY_IN_CHANNEL"
     DATA_NOT_FOUND = "DATA_NOT_FOUND"
 
 
@@ -44,7 +45,8 @@ _ERROR_MESSAGES = {
     ErrorCode.SUBSCRIPTION_ALREADY_EXISTS: "Subscription already exists",
     ErrorCode.SUBSCRIPTION_NOT_FOUND: "Subscription not found",
     ErrorCode.USER_NOT_FOUND_IN_LEETCODE: "User not found on LeetCode",
-    ErrorCode.USER_NOT_FOUND_IN_DATABASE: "User not found in the Database",
+    ErrorCode.USER_NOT_FOUND_IN_DATABASE: "User not found in database",
+    ErrorCode.USER_ALREADY_IN_CHANNEL: "User is already in this channel",
     ErrorCode.DATA_NOT_FOUND: "Data not found",
 }
 

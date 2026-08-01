@@ -162,15 +162,16 @@ class UserViewSet(CustomModelViewSet):
                 user=user, channel=channel
             )
 
-            # Determine success message based on what was created
-            if relationship_created:
-                action = "added to"
-            else:
-                action = "already in"
+            if not relationship_created:
+                return ErrorResponse(
+                    ErrorCode.USER_ALREADY_IN_CHANNEL,
+                    reason=f"User '{username}' is already in channel {chat_id}",
+                    http_status=status.HTTP_409_CONFLICT,
+                )
 
             # Prepare response data
             response_data = {
-                "message": f"User '{username}' {action} channel {chat_id}",
+                "message": f"User '{username}' added to channel {chat_id}",
                 "channel_user_id": channel_user.pk,
                 "user_id": user.pk,
                 "channel_id": channel.pk,
@@ -184,11 +185,7 @@ class UserViewSet(CustomModelViewSet):
 
             return Response(
                 response_serializer.data,
-                status=(
-                    status.HTTP_201_CREATED
-                    if relationship_created
-                    else status.HTTP_200_OK
-                ),
+                status=status.HTTP_201_CREATED,
             )
         except Exception as e:
             return ErrorResponse(
