@@ -3,18 +3,16 @@ from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
-from django.shortcuts import get_object_or_404
-
 from channel.models import Channel, ChannelUser
-from meta.errors import ErrorCode, ErrorResponse
 from channel.serializers import (
     ChannelUserNestedReadOnlySerializer,
     ChannelUserReadOnlySerializer,
     ChannelUserSerializer,
     ChannelUserSimplifiedSerializer,
 )
+from meta.errors import ErrorCode, ErrorResponse, UserNotFoundInDatabase
 from meta.views import CustomModelViewSet
-from user.models import UserTrack, User
+from user.models import User, UserTrack
 from user.serializers import (
     RankRequestSerializer,
     RankResponseSerializer,
@@ -49,7 +47,12 @@ class ChannelUserViewSet(CustomModelViewSet):
             filters = {"user__username": pk}
             if self.kwargs.get("channel_chat_id"):
                 filters["channel__chat_id"] = self.kwargs["channel_chat_id"]
-            return get_object_or_404(ChannelUser, **filters)
+            try:
+                return ChannelUser.objects.get(**filters)
+            except ChannelUser.DoesNotExist:
+                raise UserNotFoundInDatabase(
+                    f"ChannelUser matching {filters} does not exist"
+                )
         return super().get_object()
 
     def get_serializer_class(self):
@@ -122,9 +125,7 @@ class ChannelUserViewSet(CustomModelViewSet):
         response_serializer = TrackResponseSerializer(response_data)
         return Response(
             response_serializer.data,
-            status=(
-                status.HTTP_201_CREATED if track_created else status.HTTP_200_OK
-            ),
+            status=(status.HTTP_201_CREATED if track_created else status.HTTP_200_OK),
         )
 
     @action(
@@ -179,9 +180,7 @@ class ChannelUserViewSet(CustomModelViewSet):
                     }
                 break
 
-        solved_to_next = (
-            nearest_above["solved"] - my_solved if nearest_above else 0
-        )
+        solved_to_next = nearest_above["solved"] - my_solved if nearest_above else 0
 
         response_serializer = RankResponseSerializer(
             data={

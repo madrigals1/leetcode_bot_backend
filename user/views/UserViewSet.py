@@ -1,6 +1,5 @@
 from django.db.models import F, Window
 from django.db.models.functions import RowNumber
-from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status
 from rest_framework.decorators import action
@@ -9,7 +8,7 @@ from rest_framework.response import Response
 
 from channel.models import Channel, ChannelUser
 from leetcode.services import refresh_user
-from meta.errors import ErrorCode, ErrorResponse
+from meta.errors import ErrorCode, ErrorResponse, UserNotFoundInDatabase
 from meta.views import CustomModelViewSet
 from user.models import User
 from user.serializers import (
@@ -98,7 +97,10 @@ class UserViewSet(CustomModelViewSet):
             return super().get_object()
         else:
             # Use username lookup
-            return get_object_or_404(User, username=pk)
+            try:
+                return User.objects.get(username=pk)
+            except User.DoesNotExist:
+                raise UserNotFoundInDatabase(f"User '{pk}' does not exist")
 
     @action(
         methods=["get"],
@@ -218,10 +220,8 @@ class UserViewSet(CustomModelViewSet):
         try:
             user = User.objects.get(username=username)
         except User.DoesNotExist:
-            return ErrorResponse(
-                ErrorCode.USER_NOT_FOUND,
-                reason=f"User with username '{username}' does not exist.",
-                http_status=status.HTTP_404_NOT_FOUND,
+            raise UserNotFoundInDatabase(
+                f"User with username '{username}' does not exist."
             )
 
         # Check if channel exists

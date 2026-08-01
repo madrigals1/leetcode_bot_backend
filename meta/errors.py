@@ -6,6 +6,10 @@ from rest_framework.views import exception_handler
 from leetcode.graphql.exceptions import LeetcodeUserDoesNotExist
 
 
+class UserNotFoundInDatabase(Http404):
+    pass
+
+
 class ErrorCode:
     USER_REFRESH_FAILED = "USER_REFRESH_FAILED"
     ADD_USER_TO_CHANNEL_FAILED = "ADD_USER_TO_CHANNEL_FAILED"
@@ -21,6 +25,7 @@ class ErrorCode:
     SUBSCRIPTION_ALREADY_EXISTS = "SUBSCRIPTION_ALREADY_EXISTS"
     SUBSCRIPTION_NOT_FOUND = "SUBSCRIPTION_NOT_FOUND"
     USER_NOT_FOUND_IN_LEETCODE = "USER_NOT_FOUND_IN_LEETCODE"
+    USER_NOT_FOUND_IN_DATABASE = "USER_NOT_FOUND_IN_DATABASE"
     DATA_NOT_FOUND = "DATA_NOT_FOUND"
 
 
@@ -39,6 +44,7 @@ _ERROR_MESSAGES = {
     ErrorCode.SUBSCRIPTION_ALREADY_EXISTS: "Subscription already exists",
     ErrorCode.SUBSCRIPTION_NOT_FOUND: "Subscription not found",
     ErrorCode.USER_NOT_FOUND_IN_LEETCODE: "User not found on LeetCode",
+    ErrorCode.USER_NOT_FOUND_IN_DATABASE: "User not found in the Database",
     ErrorCode.DATA_NOT_FOUND: "Data not found",
 }
 
@@ -65,6 +71,13 @@ def custom_exception_handler(exc, context):
         return ErrorResponse(
             ErrorCode.USER_NOT_FOUND_IN_LEETCODE,
             reason=exc.message,
+            http_status=status.HTTP_404_NOT_FOUND,
+        )
+
+    if isinstance(exc, UserNotFoundInDatabase):
+        return ErrorResponse(
+            ErrorCode.USER_NOT_FOUND_IN_DATABASE,
+            reason=str(exc),
             http_status=status.HTTP_404_NOT_FOUND,
         )
 
