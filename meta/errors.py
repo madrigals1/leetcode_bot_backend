@@ -3,6 +3,8 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
+from leetcode.graphql.exceptions import LeetcodeUserDoesNotExist
+
 
 class ErrorCode:
     USER_REFRESH_FAILED = "USER_REFRESH_FAILED"
@@ -18,7 +20,7 @@ class ErrorCode:
     TELEGRAM_USER_HAS_NO_CLAIM = "TELEGRAM_USER_HAS_NO_CLAIM"
     SUBSCRIPTION_ALREADY_EXISTS = "SUBSCRIPTION_ALREADY_EXISTS"
     SUBSCRIPTION_NOT_FOUND = "SUBSCRIPTION_NOT_FOUND"
-    USER_NOT_ON_LEETCODE = "USER_NOT_ON_LEETCODE"
+    USER_NOT_FOUND_IN_LEETCODE = "USER_NOT_FOUND_IN_LEETCODE"
     DATA_NOT_FOUND = "DATA_NOT_FOUND"
 
 
@@ -36,7 +38,7 @@ _ERROR_MESSAGES = {
     ErrorCode.TELEGRAM_USER_HAS_NO_CLAIM: "You are not tracking any LeetCode account in this chat",
     ErrorCode.SUBSCRIPTION_ALREADY_EXISTS: "Subscription already exists",
     ErrorCode.SUBSCRIPTION_NOT_FOUND: "Subscription not found",
-    ErrorCode.USER_NOT_ON_LEETCODE: "User not found on LeetCode",
+    ErrorCode.USER_NOT_FOUND_IN_LEETCODE: "User not found on LeetCode",
     ErrorCode.DATA_NOT_FOUND: "Data not found",
 }
 
@@ -59,6 +61,13 @@ class ErrorResponse(Response):
 
 
 def custom_exception_handler(exc, context):
+    if isinstance(exc, LeetcodeUserDoesNotExist):
+        return ErrorResponse(
+            ErrorCode.USER_NOT_FOUND_IN_LEETCODE,
+            reason=exc.message,
+            http_status=status.HTTP_404_NOT_FOUND,
+        )
+
     response = exception_handler(exc, context)
 
     if response is not None and isinstance(exc, Http404):

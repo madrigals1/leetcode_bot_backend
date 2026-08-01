@@ -1,2 +1,2 @@
-from .UserTrack import UserTrack
 from .User import User
+from .UserTrack import UserTrack
