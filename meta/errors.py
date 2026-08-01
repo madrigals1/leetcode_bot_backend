@@ -21,7 +21,7 @@ class ErrorCode:
     INVALID_CREDENTIALS = "INVALID_CREDENTIALS"
     USER_ACCOUNT_DISABLED = "USER_ACCOUNT_DISABLED"
     MISSING_USERNAME_PASSWORD = "MISSING_USERNAME_PASSWORD"
-    TELEGRAM_USER_HAS_NO_CLAIM = "TELEGRAM_USER_HAS_NO_CLAIM"
+    TELEGRAM_USER_HAS_NO_TRACK = "TELEGRAM_USER_HAS_NO_TRACK"
     SUBSCRIPTION_ALREADY_EXISTS = "SUBSCRIPTION_ALREADY_EXISTS"
     SUBSCRIPTION_NOT_FOUND = "SUBSCRIPTION_NOT_FOUND"
     USER_NOT_FOUND_IN_LEETCODE = "USER_NOT_FOUND_IN_LEETCODE"
@@ -40,7 +40,7 @@ _ERROR_MESSAGES = {
     ErrorCode.INVALID_CREDENTIALS: "Invalid credentials",
     ErrorCode.USER_ACCOUNT_DISABLED: "User account is disabled",
     ErrorCode.MISSING_USERNAME_PASSWORD: "Must include username and password",
-    ErrorCode.TELEGRAM_USER_HAS_NO_CLAIM: "You are not tracking any LeetCode account in this chat",
+    ErrorCode.TELEGRAM_USER_HAS_NO_TRACK: "You are not tracking any LeetCode account in this chat",
     ErrorCode.SUBSCRIPTION_ALREADY_EXISTS: "Subscription already exists",
     ErrorCode.SUBSCRIPTION_NOT_FOUND: "Subscription not found",
     ErrorCode.USER_NOT_FOUND_IN_LEETCODE: "User not found on LeetCode",

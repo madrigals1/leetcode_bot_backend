@@ -145,7 +145,7 @@ class ChannelUserViewSet(CustomModelViewSet):
         ).first()
         if not my_track:
             return ErrorResponse(
-                ErrorCode.TELEGRAM_USER_HAS_NO_CLAIM,
+                ErrorCode.TELEGRAM_USER_HAS_NO_TRACK,
                 http_status=status.HTTP_404_NOT_FOUND,
             )
 
