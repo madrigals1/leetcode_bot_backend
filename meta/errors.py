@@ -19,6 +19,7 @@ class ErrorCode:
     SUBSCRIPTION_ALREADY_EXISTS = "SUBSCRIPTION_ALREADY_EXISTS"
     SUBSCRIPTION_NOT_FOUND = "SUBSCRIPTION_NOT_FOUND"
     USER_NOT_ON_LEETCODE = "USER_NOT_ON_LEETCODE"
+    DATA_NOT_FOUND = "DATA_NOT_FOUND"
 
 
 _ERROR_MESSAGES = {
@@ -36,11 +37,18 @@ _ERROR_MESSAGES = {
     ErrorCode.SUBSCRIPTION_ALREADY_EXISTS: "Subscription already exists",
     ErrorCode.SUBSCRIPTION_NOT_FOUND: "Subscription not found",
     ErrorCode.USER_NOT_ON_LEETCODE: "User not found on LeetCode",
+    ErrorCode.DATA_NOT_FOUND: "Data not found",
 }
 
 
 class ErrorResponse(Response):
-    def __init__(self, error_code, reason=None, http_status=status.HTTP_400_BAD_REQUEST, extra=None):
+    def __init__(
+        self,
+        error_code,
+        reason=None,
+        http_status=status.HTTP_400_BAD_REQUEST,
+        extra=None,
+    ):
         data = {
             "error": error_code,
             "reason": reason or _ERROR_MESSAGES.get(error_code, "An error occurred"),
@@ -55,7 +63,7 @@ def custom_exception_handler(exc, context):
 
     if response is not None and isinstance(exc, Http404):
         response.data = {
-            "error": ErrorCode.USER_NOT_ON_LEETCODE,
+            "error": ErrorCode.DATA_NOT_FOUND,
             "reason": str(exc),
         }
 
