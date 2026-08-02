@@ -7,3 +7,4 @@ class TrackResponseSerializer(serializers.Serializer):
     leetcode_username = serializers.CharField()
     chat_id = serializers.CharField()
     track_created = serializers.BooleanField()
+    track_updated = serializers.BooleanField()

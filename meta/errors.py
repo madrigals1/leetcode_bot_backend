@@ -32,6 +32,7 @@ class ErrorCode:
     USER_NOT_FOUND_IN_DATABASE = "USER_NOT_FOUND_IN_DATABASE"
     USER_ALREADY_IN_CHANNEL = "USER_ALREADY_IN_CHANNEL"
     USER_NOT_FOUND_IN_CHANNEL = "USER_NOT_FOUND_IN_CHANNEL"
+    USER_ALREADY_TRACKED = "USER_ALREADY_TRACKED"
     DATA_NOT_FOUND = "DATA_NOT_FOUND"
 
 
@@ -53,6 +54,7 @@ _ERROR_MESSAGES = {
     ErrorCode.USER_NOT_FOUND_IN_DATABASE: "User not found in database",
     ErrorCode.USER_ALREADY_IN_CHANNEL: "User is already in this channel",
     ErrorCode.USER_NOT_FOUND_IN_CHANNEL: "User not found in channel",
+    ErrorCode.USER_ALREADY_TRACKED: "Already being tracked",
     ErrorCode.DATA_NOT_FOUND: "Data not found",
 }
 

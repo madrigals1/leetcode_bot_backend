@@ -98,13 +98,29 @@ class ChannelUserViewSet(CustomModelViewSet):
 
         user, user_created = User.objects.get_or_create(username=leetcode_username)
 
-        track, track_created = UserTrack.objects.update_or_create(
-            telegram_username=telegram_username,
-            chat_id=channel_chat_id,
-            defaults={
-                "leetcode_username": leetcode_username,
-            },
-        )
+        existing_track = UserTrack.objects.filter(
+            telegram_username=telegram_username, chat_id=channel_chat_id
+        ).first()
+
+        if existing_track:
+            if existing_track.leetcode_username == leetcode_username:
+                return ErrorResponse(
+                    ErrorCode.USER_ALREADY_TRACKED,
+                    reason=f"Telegram user @{telegram_username} is already being tracked",
+                    http_status=status.HTTP_409_CONFLICT,
+                )
+            existing_track.leetcode_username = leetcode_username
+            existing_track.save()
+            track_created = False
+            track_updated = True
+        else:
+            UserTrack.objects.create(
+                telegram_username=telegram_username,
+                chat_id=channel_chat_id,
+                leetcode_username=leetcode_username,
+            )
+            track_created = True
+            track_updated = False
 
         channel, channel_created = Channel.objects.get_or_create(
             chat_id=channel_chat_id
@@ -120,12 +136,13 @@ class ChannelUserViewSet(CustomModelViewSet):
             "leetcode_username": leetcode_username,
             "chat_id": channel_chat_id,
             "track_created": track_created,
+            "track_updated": track_updated,
         }
 
         response_serializer = TrackResponseSerializer(response_data)
         return Response(
             response_serializer.data,
-            status=(status.HTTP_201_CREATED if track_created else status.HTTP_200_OK),
+            status=status.HTTP_201_CREATED,
         )
 
     @action(
