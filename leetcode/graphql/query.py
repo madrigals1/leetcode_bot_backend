@@ -7,6 +7,10 @@ from leetcode.graphql.error_handler import handle_errors
 from leetcode.graphql.exceptions import LeetcodeUnknownException
 
 
+def _operation_name(context: Context) -> str:
+    return context.query.get("operationName") or "unnamed"
+
+
 def query(context: Context):
     try:
         response = requests.post(
@@ -17,7 +21,9 @@ def query(context: Context):
 
         response.raise_for_status()
     except requests.exceptions.RequestException as e:
-        raise LeetcodeUnknownException(str(e)) from e
+        raise LeetcodeUnknownException(
+            f"[{_operation_name(context)}] {str(e)}"
+        ) from e
 
     json_data = response.json()
 
