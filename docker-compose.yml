@@ -6,7 +6,6 @@ services:
     restart: always
     image: leetcode_bot_backend
     container_name: leetcode_bot_backend
-    command: sh -c "python3 manage.py migrate --skip-checks && python3 manage.py runserver --noreload 0.0.0.0:8000"
     volumes:
       - ".:/app"
     ports:
