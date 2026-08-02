@@ -10,6 +10,10 @@ class UserNotFoundInDatabase(Http404):
     pass
 
 
+class UserNotFoundInChannel(Http404):
+    pass
+
+
 class ErrorCode:
     USER_REFRESH_FAILED = "USER_REFRESH_FAILED"
     ADD_USER_TO_CHANNEL_FAILED = "ADD_USER_TO_CHANNEL_FAILED"
@@ -27,6 +31,7 @@ class ErrorCode:
     USER_NOT_FOUND_IN_LEETCODE = "USER_NOT_FOUND_IN_LEETCODE"
     USER_NOT_FOUND_IN_DATABASE = "USER_NOT_FOUND_IN_DATABASE"
     USER_ALREADY_IN_CHANNEL = "USER_ALREADY_IN_CHANNEL"
+    USER_NOT_FOUND_IN_CHANNEL = "USER_NOT_FOUND_IN_CHANNEL"
     DATA_NOT_FOUND = "DATA_NOT_FOUND"
 
 
@@ -47,6 +52,7 @@ _ERROR_MESSAGES = {
     ErrorCode.USER_NOT_FOUND_IN_LEETCODE: "User not found on LeetCode",
     ErrorCode.USER_NOT_FOUND_IN_DATABASE: "User not found in database",
     ErrorCode.USER_ALREADY_IN_CHANNEL: "User is already in this channel",
+    ErrorCode.USER_NOT_FOUND_IN_CHANNEL: "User not found in channel",
     ErrorCode.DATA_NOT_FOUND: "Data not found",
 }
 
@@ -79,6 +85,13 @@ def custom_exception_handler(exc, context):
     if isinstance(exc, UserNotFoundInDatabase):
         return ErrorResponse(
             ErrorCode.USER_NOT_FOUND_IN_DATABASE,
+            reason=str(exc),
+            http_status=status.HTTP_404_NOT_FOUND,
+        )
+
+    if isinstance(exc, UserNotFoundInChannel):
+        return ErrorResponse(
+            ErrorCode.USER_NOT_FOUND_IN_CHANNEL,
             reason=str(exc),
             http_status=status.HTTP_404_NOT_FOUND,
         )

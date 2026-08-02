@@ -8,7 +8,12 @@ from rest_framework.response import Response
 
 from channel.models import Channel, ChannelUser
 from leetcode.services import refresh_user
-from meta.errors import ErrorCode, ErrorResponse, UserNotFoundInDatabase
+from meta.errors import (
+    ErrorCode,
+    ErrorResponse,
+    UserNotFoundInChannel,
+    UserNotFoundInDatabase,
+)
 from meta.views import CustomModelViewSet
 from user.models import User
 from user.serializers import (
@@ -234,19 +239,19 @@ class UserViewSet(CustomModelViewSet):
         # Try to remove ChannelUser relationship
         try:
             channel_user = ChannelUser.objects.get(user=user, channel=channel)
-            channel_user.delete()
-            relationship_removed = True
-            message = f"User '{username}' removed from channel {chat_id}"
         except ChannelUser.DoesNotExist:
-            relationship_removed = False
-            message = f"User '{username}' was not in channel {chat_id}"
+            raise UserNotFoundInChannel(
+                f"User '{username}' is not in channel {chat_id}"
+            )
+
+        channel_user.delete()
 
         # Prepare response data
         response_data = {
-            "message": message,
+            "message": f"User '{username}' removed from channel {chat_id}",
             "user_id": user.pk,
             "channel_id": channel.pk,
-            "relationship_removed": relationship_removed,
+            "relationship_removed": True,
         }
 
         # Serialize response
@@ -254,11 +259,7 @@ class UserViewSet(CustomModelViewSet):
 
         return Response(
             response_serializer.data,
-            status=(
-                status.HTTP_200_OK
-                if relationship_removed
-                else status.HTTP_404_NOT_FOUND
-            ),
+            status=status.HTTP_200_OK,
         )
 
     @action(
