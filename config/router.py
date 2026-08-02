@@ -1,6 +1,7 @@
 from rest_framework import routers
 from rest_framework_nested.routers import NestedSimpleRouter
 
+from admin.views import AdminViewSet
 from channel import views as channel_views
 from config.health_check import HealthCheckViewSet
 from contest import views as contest_views
@@ -15,6 +16,12 @@ router = routers.DefaultRouter()
 # --------------------------------------------------------------------------------------
 
 router.register(r"health", HealthCheckViewSet, basename="health")
+
+# --------------------------------------------------------------------------------------
+# admin
+# --------------------------------------------------------------------------------------
+
+router.register(r"admin", AdminViewSet, basename="admin")
 
 # --------------------------------------------------------------------------------------
 # authentication

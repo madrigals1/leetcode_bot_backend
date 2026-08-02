@@ -54,6 +54,7 @@ INSTALLED_APPS = only_truthy(
         "scheduler",
         "contest",
         "notification",
+        "admin",
     ]
 )
 
