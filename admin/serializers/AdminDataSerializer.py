@@ -14,3 +14,7 @@ class AdminDataSerializer(serializers.Serializer):
     scheduled_jobs = serializers.ListField(
         child=serializers.DictField(),
     )
+
+
+class AdminForceRefreshRequestSerializer(serializers.Serializer):
+    username = serializers.CharField()

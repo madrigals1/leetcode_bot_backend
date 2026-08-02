@@ -1,20 +1,26 @@
+import traceback
+
 from django_apscheduler.models import DjangoJob, DjangoJobExecution
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.reverse import reverse
-from rest_framework.viewsets import ViewSet
+from rest_framework.viewsets import GenericViewSet
 
-from admin.serializers import AdminDataSerializer
+from admin.serializers import (
+    AdminDataSerializer,
+    AdminForceRefreshRequestSerializer,
+)
 from channel.models import Channel, ChannelUser
 from contest.models import Contest, ContestNotification
+from leetcode.services import refresh_user
 from meta.errors import ErrorCode, ErrorResponse
 from subscription.models import Subscription
 from user.models import User, UserTrack
 
 
-class AdminViewSet(ViewSet):
+class AdminViewSet(GenericViewSet):
     """
     Admin endpoints for the LeetCode bot backend.
     """
@@ -25,9 +31,46 @@ class AdminViewSet(ViewSet):
         return Response(
             {
                 "data": reverse("admin-data", request=request),
+                "force-refresh": reverse("admin-force-refresh", request=request),
             },
             status=status.HTTP_200_OK,
         )
+
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path="force-refresh",
+        serializer_class=AdminForceRefreshRequestSerializer,
+    )
+    def force_refresh(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        username = serializer.validated_data["username"]
+        user = User.objects.filter(username=username).first()
+        if not user:
+            return ErrorResponse(
+                ErrorCode.USER_NOT_FOUND_IN_DATABASE,
+                reason=f"User {username} not found in database",
+                http_status=status.HTTP_404_NOT_FOUND,
+            )
+
+        try:
+            user = refresh_user(user)
+            return Response(
+                {
+                    "username": user.username,
+                    "refreshed_at": user.updated_at,
+                },
+                status=status.HTTP_200_OK,
+            )
+        except Exception as e:
+            return ErrorResponse(
+                ErrorCode.USER_REFRESH_FAILED,
+                reason=str(e),
+                extra={"traceback": traceback.format_exc()},
+                http_status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
     @action(detail=False, methods=["get"], url_path="data")
     def data(self, request):
