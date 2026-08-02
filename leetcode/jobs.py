@@ -4,8 +4,8 @@ from datetime import datetime
 import requests
 from django.utils.timezone import make_aware
 
-from config import constants
 from channel.models import Channel
+from config import constants
 from contest import types
 from contest.models import Contest, ContestNotification
 from leetcode.graphql.exceptions import (

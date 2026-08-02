@@ -21,9 +21,7 @@ def query(context: Context):
 
         response.raise_for_status()
     except requests.exceptions.RequestException as e:
-        raise LeetcodeUnknownException(
-            f"[{_operation_name(context)}] {str(e)}"
-        ) from e
+        raise LeetcodeUnknownException(f"[{_operation_name(context)}] {str(e)}") from e
 
     json_data = response.json()
 

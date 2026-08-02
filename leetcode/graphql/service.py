@@ -1,9 +1,12 @@
+import logging
+
 from config import constants
 from leetcode.graphql.contexts import (
     get_contest_ranking_context,
     get_recent_submission_list_context,
     get_user_profile_context,
 )
+from leetcode.graphql.exceptions import LeetcodeUnknownException
 from leetcode.graphql.models import (
     Contest,
     RecentSubmissionList,
@@ -13,6 +16,8 @@ from leetcode.graphql.models import (
 )
 from leetcode.graphql.query import query
 from leetcode.utils import convert_submissions, getProblemsSolved
+
+logger = logging.getLogger(__name__)
 
 
 class LeetcodeService:
@@ -25,9 +30,13 @@ class LeetcodeService:
             return User.NotFound()
 
         # Submission
-        submission_data_dict = query(get_recent_submission_list_context(username))
-        submission_data = RecentSubmissionList(**submission_data_dict)
-        converted_submission_data = convert_submissions(submission_data)
+        converted_submission_data = []
+        try:
+            submission_data_dict = query(get_recent_submission_list_context(username))
+            submission_data = RecentSubmissionList(**submission_data_dict)
+            converted_submission_data = convert_submissions(submission_data)
+        except LeetcodeUnknownException as e:
+            logger.warning("Submissions fetch failed for user %s: %s", username, e)
 
         # Contest
         contest_data_dict = query(get_contest_ranking_context(username))
