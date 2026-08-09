@@ -21,6 +21,8 @@ class User(BaseModel):
         return f"User - {self.username}"  # type: ignore[attr-defined]
 
     def save(self, *args, **kwargs):
+        self.username = self.username.lower()
+
         if not self.pk:
             self = refresh_user(self, should_save=False)
 
