@@ -101,3 +101,8 @@ ENABLE_DJANGO_DEBUG_TOOLBAR = DEBUG and str_to_bool(
 
 # Sentry
 SENTRY_DSN = os.getenv("SENTRY_DSN", "")
+
+# Static
+STATIC_URL = os.getenv(
+    "STATIC_URL", "/static/"
+)
