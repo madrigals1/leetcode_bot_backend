@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: ./deployment/Dockerfile
-    restart: always
+    restart: unless-stopped
     image: leetcode_bot_backend
     container_name: leetcode_bot_backend
     volumes:
