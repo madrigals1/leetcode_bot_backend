@@ -66,13 +66,14 @@ class Emoji:
     FEAR = "😱"
     PROGRAMMER = "👨‍💻"
     BELL = "🔔"
+    SKULL = "💀"
 
 
 SUBMISSION_STATUS_MAP = {
     "Accepted": f"{Emoji.HEART} Accepted",
     "Runtime Error": f"{Emoji.ROFL} Runtime Error",
     "Compile Error": f"{Emoji.ROFL} Compile Error",
-    "Wrong Answer": f"{Emoji.CRY} Wrong Answer",
+    "Wrong Answer": f"{Emoji.SKULL} Wrong Answer",
     "Time Limit Exceeded": f"{Emoji.SWEAR} Time Limit Exceeded",
     "Memory Limit Exceeded": f"{Emoji.THINK} Memory Limit Exceeded",
     "Output Limit Exceeded": f"{Emoji.FEAR} Output Limit Exceeded",
