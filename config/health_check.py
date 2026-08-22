@@ -10,6 +10,14 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet
 
+# Track when the application started for uptime calculation
+_START_TIME = time.monotonic()
+
+
+def _get_uptime() -> float:
+    """Return uptime in seconds since application started."""
+    return time.monotonic() - _START_TIME
+
 
 @csrf_exempt
 @require_http_methods(["GET"])
@@ -34,6 +42,7 @@ def health_check(request):
     response_data = {
         "status": "healthy" if is_healthy else "unhealthy",
         "timestamp": time.time(),
+        "uptime": _get_uptime(),
         "database": db_status,
         "service": "leetcode_bot_backend",
         "version": "1.0.0",
@@ -98,6 +107,7 @@ class HealthCheckViewSet(ViewSet):
         response_data = {
             "status": "healthy" if is_healthy else "unhealthy",
             "timestamp": time.time(),
+            "uptime": _get_uptime(),
             "database": db_status,
             "service": "leetcode_bot_backend",
             "version": "1.0.0",
