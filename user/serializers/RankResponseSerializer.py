@@ -14,3 +14,4 @@ class RankResponseSerializer(serializers.Serializer):
     placement = serializers.IntegerField()
     nearest_above = NearestAboveSerializer(allow_null=True)
     solved_to_next = serializers.IntegerField()
+    last_refreshed = serializers.DateTimeField()

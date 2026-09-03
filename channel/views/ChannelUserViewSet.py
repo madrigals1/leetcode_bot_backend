@@ -183,11 +183,13 @@ class ChannelUserViewSet(CustomModelViewSet):
         nearest_above = None
         my_solved = None
         my_solved_cml = None
+        my_last_refreshed = None
         for index, user in enumerate(users):
             if user.username == my_track.leetcode_username:
                 my_placement = index + 1
                 my_solved = user.solved
                 my_solved_cml = user.solved_cml
+                my_last_refreshed = user.updated_at
                 if index > 0:
                     prev = users[index - 1]
                     nearest_above = {
@@ -207,6 +209,7 @@ class ChannelUserViewSet(CustomModelViewSet):
                 "placement": my_placement,
                 "nearest_above": nearest_above,
                 "solved_to_next": solved_to_next,
+                "last_refreshed": my_last_refreshed,
             }
         )
         response_serializer.is_valid()
