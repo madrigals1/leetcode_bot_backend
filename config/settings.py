@@ -63,8 +63,11 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": only_truthy(
         [
             "rest_framework_simplejwt.authentication.JWTAuthentication",
-            "rest_framework.authentication.BasicAuthentication" if DEBUG else "",
-            "rest_framework.authentication.SessionAuthentication" if DEBUG else "",
+            (
+                "rest_framework.authentication.SessionAuthentication"
+                if constants.ENABLE_BROWSABLE_API_LOGIN
+                else ""
+            ),
         ]
     ),
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],

@@ -100,6 +100,16 @@ ENABLE_DJANGO_DEBUG_TOOLBAR = DEBUG and str_to_bool(
     os.getenv("ENABLE_DJANGO_DEBUG_TOOLBAR", "False")
 )
 
+# Browsable API
+# rest_framework.urls' login view is django.contrib.auth.views.LoginView, which
+# sets a session. Without SessionAuthentication in DEFAULT_AUTHENTICATION_CLASSES
+# nothing ever reads that session, so logging in just redirects back to
+# "Not authenticated". Needed to use the browsable API at /api/auth/login/ from a
+# browser; JWT clients (like leetcode_bot_deluxe) do not need it.
+ENABLE_BROWSABLE_API_LOGIN = str_to_bool(
+    os.getenv("ENABLE_BROWSABLE_API_LOGIN", "False")
+)
+
 # Sentry
 SENTRY_DSN = os.getenv("SENTRY_DSN", "")
 
