@@ -2,20 +2,21 @@ import os
 
 from dotenv import load_dotenv
 
-from utils.misc import str_to_bool
+from utils.misc import split_list, str_to_bool
 
 load_dotenv()
+
 
 # Django
 DJANGO_SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 DEBUG = str_to_bool(os.getenv("DEBUG", ""))
-ALLOWED_HOSTS = ["*"] if DEBUG else os.getenv("ALLOWED_HOSTS", "").split(",")
-CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+ALLOWED_HOSTS = ["*"] if DEBUG else split_list(os.getenv("ALLOWED_HOSTS", ""))
+CSRF_TRUSTED_ORIGINS = split_list(os.getenv("CSRF_TRUSTED_ORIGINS", ""))
 
 # CORS
 CORS_ALLOW_ALL_ORIGINS = str_to_bool(os.getenv("CORS_ALLOW_ALL_ORIGINS", ""))
-CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
-CORS_ALLOW_METHODS = os.getenv("CORS_ALLOW_METHODS", "").split(",")
+CORS_ALLOWED_ORIGINS = split_list(os.getenv("CORS_ALLOWED_ORIGINS", ""))
+CORS_ALLOW_METHODS = split_list(os.getenv("CORS_ALLOW_METHODS", ""))
 
 # Postgres
 POSTGRES_DB_NAME = os.getenv("POSTGRES_DB_NAME")
