@@ -8,3 +8,4 @@ class ChannelUserRemoveResponseSerializer(serializers.Serializer):
     user_id = serializers.IntegerField(read_only=True)
     channel_id = serializers.IntegerField(read_only=True)
     relationship_removed = serializers.BooleanField(read_only=True)
+    tracks_removed = serializers.IntegerField(read_only=True)

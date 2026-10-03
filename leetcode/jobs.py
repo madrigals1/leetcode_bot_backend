@@ -15,6 +15,7 @@ from leetcode.graphql.exceptions import (
 from leetcode.services import refresh_user
 from subscription import types as subscription_types
 from subscription.models import Subscription
+from user.models import UserTrack
 from utils.decorators import timelogger
 
 logger = logging.getLogger(__name__)
@@ -24,16 +25,21 @@ logger = logging.getLogger(__name__)
 def refresh_users_from_leetcode():
     from user.models import User
 
+    def delete_user_and_tracks(user):
+        UserTrack.objects.filter(leetcode_username=user.username).delete()
+        user.delete()
+
     users = User.objects.only("username").order_by("updated_at")
 
     orphaned = users.filter(channel_users__isnull=True)
     for user in orphaned:
         logger.warning("User %s has no channels, deleting", user.username)
-        user.delete()
+        delete_user_and_tracks(user)
 
     empty_channels = Channel.objects.filter(channel_users__isnull=True)
     for channel in empty_channels:
         logger.warning("Channel %s has no users, deleting", channel.chat_id)
+        UserTrack.objects.filter(chat_id=channel.chat_id).delete()
         channel.delete()
 
     users = users.filter(channel_users__isnull=False).distinct()
@@ -45,7 +51,7 @@ def refresh_users_from_leetcode():
             logger.warning(
                 "User %s does not exist on LeetCode, deleting", user.username
             )
-            user.delete()
+            delete_user_and_tracks(user)
             continue
         except LeetcodeUnknownException:
             logger.warning("Leetcode exception when refreshing user %s", user.username)

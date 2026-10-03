@@ -15,7 +15,7 @@ from meta.errors import (
     UserNotFoundInDatabase,
 )
 from meta.views import CustomModelViewSet
-from user.models import User
+from user.models import User, UserTrack
 from user.serializers import (
     ChannelUserCreateResponseSerializer,
     ChannelUserCreateSerializer,
@@ -246,12 +246,17 @@ class UserViewSet(CustomModelViewSet):
 
         channel_user.delete()
 
+        deleted_tracks, _ = UserTrack.objects.filter(
+            leetcode_username=user.username, chat_id=chat_id
+        ).delete()
+
         # Prepare response data
         response_data = {
             "message": f"User '{username}' removed from channel {chat_id}",
             "user_id": user.pk,
             "channel_id": channel.pk,
             "relationship_removed": True,
+            "tracks_removed": deleted_tracks,
         }
 
         # Serialize response
