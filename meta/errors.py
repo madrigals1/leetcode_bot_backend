@@ -34,6 +34,7 @@ class ErrorCode:
     USER_NOT_FOUND_IN_CHANNEL = "USER_NOT_FOUND_IN_CHANNEL"
     USER_ALREADY_TRACKED = "USER_ALREADY_TRACKED"
     DATA_NOT_FOUND = "DATA_NOT_FOUND"
+    INVALID_PERIOD = "INVALID_PERIOD"
 
 
 _ERROR_MESSAGES = {
@@ -56,6 +57,7 @@ _ERROR_MESSAGES = {
     ErrorCode.USER_NOT_FOUND_IN_CHANNEL: "User not found in channel",
     ErrorCode.USER_ALREADY_TRACKED: "Already being tracked",
     ErrorCode.DATA_NOT_FOUND: "Data not found",
+    ErrorCode.INVALID_PERIOD: "Period must be one of week, month, 3_months",
 }
 
 

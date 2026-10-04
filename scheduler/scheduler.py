@@ -6,6 +6,7 @@ from django_apscheduler.jobstores import DjangoJobStore
 
 from config import constants
 from contest.jobs import notify_nearest_contests
+from daily_stats.jobs import create_daily_statistics
 from leetcode.jobs import refresh_kontests, refresh_users_from_leetcode
 
 logger = logging.getLogger(__name__)
@@ -32,12 +33,21 @@ def start_jobs():
     _30_minute_timer = {"month": "*", "day": "*", "hour": "*", "minute": "*/30"}
     _1_hour_timer = {"month": "*", "day": "*", "hour": "*/1"}
     _1_day_timer = {"month": "*", "day": "*", "hour": "8", "minute": "0"}
+    _statistics_timer = {"month": "*", "day": "*", "hour": "9", "minute": "0"}
 
     refresh_users_from_leetcode_kwargs = {
         "func": refresh_users_from_leetcode,
         "trigger": "cron",
         **_30_minute_timer,
         "id": "refresh_users_from_leetcode",
+        "replace_existing": True,
+    }
+
+    create_daily_statistics_kwargs = {
+        "func": create_daily_statistics,
+        "trigger": "cron",
+        **_statistics_timer,
+        "id": "create_daily_statistics",
         "replace_existing": True,
     }
 
@@ -70,6 +80,7 @@ def start_jobs():
 
     # Add tasks to Scheduler
     scheduler.add_job(**refresh_users_from_leetcode_kwargs)
+    scheduler.add_job(**create_daily_statistics_kwargs)
     if constants.SCHEDULER_IS_KONTESTS_ACTIVE:
         scheduler.add_job(**refresh_kontests_kwargs)
         scheduler.add_job(**notify_nearest_contests_kwargs)

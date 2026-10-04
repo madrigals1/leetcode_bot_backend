@@ -1,3 +1,7 @@
+from collections import defaultdict
+from datetime import timedelta
+
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter
@@ -10,6 +14,9 @@ from channel.serializers import (
     ChannelUserSerializer,
     ChannelUserSimplifiedSerializer,
 )
+from daily_stats import types as statistics_types
+from daily_stats.models import DailyStat
+from daily_stats.serializers import StatisticsResponseSerializer
 from meta.errors import ErrorCode, ErrorResponse, UserNotFoundInDatabase
 from meta.views import CustomModelViewSet
 from user.models import User, UserTrack
@@ -228,3 +235,75 @@ class ChannelUserViewSet(CustomModelViewSet):
         if page is not None:
             return self.get_paginated_response(serializer.data)
         return Response(serializer.data)
+
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="statistics",
+    )
+    def statistics(self, request, channel_chat_id=None):
+        period = request.query_params.get("period", statistics_types.PERIOD__DEFAULT)
+        if period not in statistics_types.PERIOD__DAYS:
+            return ErrorResponse(
+                ErrorCode.INVALID_PERIOD,
+                reason=(
+                    "Period must be one of "
+                    f"{', '.join(statistics_types.PERIOD__DAYS)}"
+                ),
+                http_status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        channel = Channel.objects.filter(chat_id=channel_chat_id).first()
+        if not channel:
+            return ErrorResponse(
+                ErrorCode.CHANNEL_NOT_FOUND,
+                http_status=status.HTTP_404_NOT_FOUND,
+            )
+
+        to_date = timezone.localdate()
+        from_date = to_date - timedelta(days=statistics_types.PERIOD__DAYS[period] - 1)
+
+        daily_stats = (
+            DailyStat.objects.filter(
+                user__channel_users__channel=channel,
+                date__gte=from_date,
+                date__lte=to_date,
+            )
+            .select_related("user")
+            .order_by("user__username", "date")
+        )
+
+        stats_by_username = defaultdict(list)
+        for daily_stat in daily_stats:
+            stats_by_username[daily_stat.user.username].append(daily_stat)
+
+        channel_users = User.objects.filter(channel_users__channel=channel).order_by(
+            "-solved", "username"
+        )
+
+        users = []
+        for index, user in enumerate(channel_users):
+            points = stats_by_username.get(user.username, [])
+            users.append(
+                {
+                    "username": user.username,
+                    "solved": user.solved,
+                    "solved_cml": user.solved_cml,
+                    "placement": index + 1,
+                    "solved_in_period": (
+                        points[-1].solved - points[0].solved if points else 0
+                    ),
+                    "points": points,
+                }
+            )
+
+        response_serializer = StatisticsResponseSerializer(
+            {
+                "period": period,
+                "from_date": from_date,
+                "to_date": to_date,
+                "users": users,
+            },
+            context={"request": request, "chat_id": channel_chat_id},
+        )
+        return Response(response_serializer.data, status=status.HTTP_200_OK)
