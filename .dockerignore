@@ -5,6 +5,9 @@
 # Cache
 .mypy_cache
 
+# Virtualenv
+.venv
+
 # IDE
 .vscode
 

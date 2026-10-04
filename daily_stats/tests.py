@@ -142,7 +142,12 @@ class StatisticsEndpointTest(DailyStatsTestCase):
         self.assertEqual(users[0]["solved_in_period"], 100)
         self.assertEqual(
             [
-                (point["date"], point["solved"], point["solved_cml"], point["placement"])
+                (
+                    point["date"],
+                    point["solved"],
+                    point["solved_cml"],
+                    point["placement"],
+                )
                 for point in users[0]["points"]
             ],
             [

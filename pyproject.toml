@@ -2,10 +2,9 @@
 line-length = 88
 target-version = ['py38']
 include = '\.pyi?$'
-exclude = '''
+extend-exclude = '''
 /(
-    \.git
-  | migrations
+    migrations
 )/
 '''
 
@@ -13,12 +12,14 @@ exclude = '''
 profile = "black"
 line_length = 88
 skip = ["migrations"]
+extend_skip_glob = [".venv/*"]
 
 [tool.mypy]
 python_version = "3.8"
 plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
 ignore_missing_imports = true
 strice = false
+exclude = ['\.venv/']
 
 [[tool.mypy.overrides]]
 module = "*.migrations.*"
