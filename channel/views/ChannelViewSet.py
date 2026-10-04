@@ -9,10 +9,10 @@ from channel.serializers import (
     ChannelGetOrCreateResponseSerializer,
     ChannelSerializer,
 )
-from meta.errors import ErrorCode, ErrorResponse
 from channel.serializers.ChannelReadOnlySerializer import ChannelReadOnlySerializer
 from leetcode.graphql.exceptions import LeetcodeUserDoesNotExist
 from leetcode.services import refresh_user
+from meta.errors import ErrorCode, ErrorResponse
 from meta.views import CustomModelViewSet
 from subscription.models.Subscription import Subscription
 from subscription.serializers import SubscriptionTypeSerializer

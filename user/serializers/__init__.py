@@ -8,6 +8,6 @@ from .TrackRequestSerializer import TrackRequestSerializer
 from .TrackResponseSerializer import TrackResponseSerializer
 from .TrackSerializer import TrackSerializer
 from .UserRatingSerializer import UserRatingSerializer
-from .UserSimplifiedSerializer import UserSimplifiedSerializer
 from .UserSerializer import UserSerializer
+from .UserSimplifiedSerializer import UserSimplifiedSerializer
 from .UserUpdateSerializer import UserUpdateSerializer

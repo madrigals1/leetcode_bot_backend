@@ -115,6 +115,4 @@ ENABLE_BROWSABLE_API_LOGIN = str_to_bool(
 SENTRY_DSN = os.getenv("SENTRY_DSN", "")
 
 # Static
-STATIC_URL = os.getenv(
-    "STATIC_URL", "/static/"
-)
+STATIC_URL = os.getenv("STATIC_URL", "/static/")

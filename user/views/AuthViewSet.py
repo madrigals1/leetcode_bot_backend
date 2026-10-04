@@ -9,7 +9,6 @@ from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from meta.errors import ErrorCode, ErrorResponse
-
 from user.serializers.AuthSerializer import UserLoginSerializer
 from user.serializers.UserSerializer import UserSerializer
 
@@ -62,12 +61,25 @@ class AuthViewSet(GenericViewSet):
         if non_field_errors:
             msg = str(non_field_errors[0])
             if msg == "Invalid credentials":
-                return ErrorResponse(ErrorCode.INVALID_CREDENTIALS, http_status=status.HTTP_400_BAD_REQUEST)
+                return ErrorResponse(
+                    ErrorCode.INVALID_CREDENTIALS,
+                    http_status=status.HTTP_400_BAD_REQUEST,
+                )
             elif msg == "User account is disabled":
-                return ErrorResponse(ErrorCode.USER_ACCOUNT_DISABLED, http_status=status.HTTP_400_BAD_REQUEST)
+                return ErrorResponse(
+                    ErrorCode.USER_ACCOUNT_DISABLED,
+                    http_status=status.HTTP_400_BAD_REQUEST,
+                )
             elif msg == "Must include username and password":
-                return ErrorResponse(ErrorCode.MISSING_USERNAME_PASSWORD, http_status=status.HTTP_400_BAD_REQUEST)
-        return ErrorResponse("VALIDATION_ERROR", reason=str(errors), http_status=status.HTTP_400_BAD_REQUEST)
+                return ErrorResponse(
+                    ErrorCode.MISSING_USERNAME_PASSWORD,
+                    http_status=status.HTTP_400_BAD_REQUEST,
+                )
+        return ErrorResponse(
+            "VALIDATION_ERROR",
+            reason=str(errors),
+            http_status=status.HTTP_400_BAD_REQUEST,
+        )
 
     @action(
         detail=False,
