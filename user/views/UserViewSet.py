@@ -1,3 +1,5 @@
+import logging
+
 from django.db.models import F, Window
 from django.db.models.functions import RowNumber
 from django_filters.rest_framework import DjangoFilterBackend
@@ -24,6 +26,8 @@ from user.serializers import (
     UserSerializer,
     UserUpdateSerializer,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class UserViewSet(CustomModelViewSet):
@@ -128,10 +132,10 @@ class UserViewSet(CustomModelViewSet):
                 },
                 status=status.HTTP_200_OK,
             )
-        except Exception as e:
+        except Exception:
+            logger.exception("Failed to refresh user '%s'", user.username)
             return ErrorResponse(
                 ErrorCode.USER_REFRESH_FAILED,
-                reason=f"Failed to refresh user: {str(e)}",
                 http_status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -192,10 +196,10 @@ class UserViewSet(CustomModelViewSet):
                 response_serializer.data,
                 status=status.HTTP_201_CREATED,
             )
-        except Exception as e:
+        except Exception:
+            logger.exception("Failed to add user '%s' to channel %s", username, chat_id)
             return ErrorResponse(
                 ErrorCode.ADD_USER_TO_CHANNEL_FAILED,
-                reason=f"Failed to add user to channel: {str(e)}",
                 http_status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
@@ -300,9 +304,9 @@ class UserViewSet(CustomModelViewSet):
                 },
                 status=status.HTTP_200_OK,
             )
-        except Exception as e:
+        except Exception:
+            logger.exception("Failed to retrieve avatar for user '%s'", user.username)
             return ErrorResponse(
                 ErrorCode.AVATAR_RETRIEVAL_FAILED,
-                reason=f"Failed to retrieve avatar: {str(e)}",
                 http_status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

@@ -1,4 +1,4 @@
-import traceback
+import logging
 
 from django_apscheduler.models import DjangoJob, DjangoJobExecution
 from rest_framework import status
@@ -18,6 +18,8 @@ from leetcode.services import refresh_user
 from meta.errors import ErrorCode, ErrorResponse
 from subscription.models import Subscription
 from user.models import User, UserTrack
+
+logger = logging.getLogger(__name__)
 
 
 class AdminViewSet(GenericViewSet):
@@ -64,11 +66,10 @@ class AdminViewSet(GenericViewSet):
                 },
                 status=status.HTTP_200_OK,
             )
-        except Exception as e:
+        except Exception:
+            logger.exception("Failed to force refresh user '%s'", username)
             return ErrorResponse(
                 ErrorCode.USER_REFRESH_FAILED,
-                reason=str(e),
-                extra={"traceback": traceback.format_exc()},
                 http_status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
@@ -120,9 +121,10 @@ class AdminViewSet(GenericViewSet):
             )
             data.is_valid(raise_exception=True)
             return Response(data.data, status=status.HTTP_200_OK)
-        except Exception as e:
+        except Exception:
+            logger.exception("Failed to fetch admin data")
             return ErrorResponse(
                 ErrorCode.DATA_NOT_FOUND,
-                reason=f"Failed to fetch admin data: {str(e)}",
+                reason="Failed to fetch admin data",
                 http_status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
