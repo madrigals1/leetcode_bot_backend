@@ -18,4 +18,4 @@ PERIOD__DAYS = {
 }
 
 # Rows older than this are pruned by the daily job
-RETENTION__DAYS = 90
+RETENTION__DAYS = 365

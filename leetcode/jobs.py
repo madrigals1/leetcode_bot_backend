@@ -8,6 +8,7 @@ from channel.models import Channel
 from config import constants
 from contest import types
 from contest.models import Contest, ContestNotification
+from daily_stats.services import update_cached_solved_stats
 from leetcode.graphql.exceptions import (
     LeetcodeUnknownException,
     LeetcodeUserDoesNotExist,
@@ -46,7 +47,7 @@ def refresh_users_from_leetcode():
 
     for index, user in enumerate(users):
         try:
-            user = refresh_user(user, index)
+            user = refresh_user(user, index, update_cached_stats=False)
         except LeetcodeUserDoesNotExist:
             logger.warning(
                 "User %s does not exist on LeetCode, deleting", user.username
@@ -56,6 +57,8 @@ def refresh_users_from_leetcode():
         except LeetcodeUnknownException:
             logger.warning("Leetcode exception when refreshing user %s", user.username)
             continue
+
+    update_cached_solved_stats()
 
 
 @timelogger("Kontests Refresh")

@@ -6,6 +6,7 @@ from django.utils import timezone
 from channel.models import Channel
 from daily_stats import types
 from daily_stats.models import DailyStat
+from daily_stats.services import update_cached_solved_stats
 from user.models import User
 from utils.decorators import timelogger
 
@@ -45,6 +46,13 @@ def create_daily_statistics():
         deleted_stats,
         cutoff,
     )
+
+    update_cached_solved_stats()
+
+
+@timelogger("Cached Solved Stats Update")
+def update_users_cached_solved_stats():
+    update_cached_solved_stats()
 
 
 def _get_placements():

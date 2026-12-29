@@ -1,12 +1,9 @@
 from rest_framework import serializers
 
-from daily_stats.services import get_solved_last_90_days
 from user.models import User
 
 
 class UserSerializer(serializers.ModelSerializer):
-    solved_last_90_days = serializers.SerializerMethodField()
-
     class Meta:
         model = User
         fields = [
@@ -15,7 +12,12 @@ class UserSerializer(serializers.ModelSerializer):
             "username",
             "solved",
             "solved_cml",
+            "solved_last_day",
+            "solved_last_7_days",
+            "solved_last_14_days",
+            "solved_last_30_days",
             "solved_last_90_days",
+            "solved_last_365_days",
             "data",
             "created_at",
             "updated_at",
@@ -25,11 +27,13 @@ class UserSerializer(serializers.ModelSerializer):
             "url",
             "solved",
             "solved_cml",
+            "solved_last_day",
+            "solved_last_7_days",
+            "solved_last_14_days",
+            "solved_last_30_days",
             "solved_last_90_days",
+            "solved_last_365_days",
             "data",
             "created_at",
             "updated_at",
         ]
-
-    def get_solved_last_90_days(self, obj) -> int:
-        return get_solved_last_90_days(obj)

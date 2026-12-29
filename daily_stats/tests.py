@@ -6,8 +6,10 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from channel.models import Channel, ChannelUser
-from daily_stats.jobs import create_daily_statistics
+from daily_stats import types as daily_stats_types
+from daily_stats.jobs import create_daily_statistics, update_users_cached_solved_stats
 from daily_stats.models import DailyStat
+from daily_stats.services import update_cached_solved_stats
 from user.models import User
 
 CHAT = "-100123"
@@ -91,8 +93,8 @@ class CreateDailyStatisticsTest(DailyStatsTestCase):
 
     def test_deletes_statistics_older_than_retention(self):
         user = self.create_user("user1", solved=300)
-        kept = self.create_stat(user, 90, 1)
-        pruned = self.create_stat(user, 91, 1)
+        kept = self.create_stat(user, daily_stats_types.RETENTION__DAYS, 1)
+        pruned = self.create_stat(user, daily_stats_types.RETENTION__DAYS + 1, 1)
 
         with patch("django.utils.timezone.localdate", return_value=TODAY):
             create_daily_statistics()
@@ -211,50 +213,119 @@ class StatisticsEndpointTest(DailyStatsTestCase):
         self.assertEqual(users[2]["solved_in_period"], 0)
 
 
-class UserSolvedLast90DaysTest(DailyStatsTestCase):
-    def get_channel_user(self, username):
-        with patch("django.utils.timezone.localdate", return_value=TODAY):
-            return self.client.get(f"/api/v1/channels/{CHAT}/users/{username}/")
+class CachedSolvedStatsTest(DailyStatsTestCase):
+    def test_computes_and_caches_all_six_windows(self):
+        user = self.create_user("user1", solved=500)
+        for days_ago, solved in [
+            (400, 10),  # outside 365-day window
+            (365, 100),
+            (90, 250),
+            (30, 350),
+            (14, 420),
+            (7, 460),
+            (1, 492),
+            (0, 498),
+        ]:
+            self.create_stat(user, days_ago, solved)
 
-    def test_returns_solved_delta_in_last_90_days(self):
-        user = self.create_user("user1", solved=305)
-        self.create_stat(user, 95, 10)  # outside 90-day window
-        self.create_stat(user, 89, 100)  # earliest inside 90-day window
-        self.create_stat(user, 0, 300)
-
-        response = self.get_channel_user("user1")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["user"]["solved_last_90_days"], 205)
-
-    def test_returns_zero_when_user_has_no_daily_stats(self):
-        self.create_user("newuser", solved=50)
-
-        response = self.get_channel_user("newuser")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["user"]["solved_last_90_days"], 0)
-
-    def test_clamps_negative_delta_to_zero(self):
-        user = self.create_user("user1", solved=95)
-        self.create_stat(user, 5, 100)
-
-        response = self.get_channel_user("user1")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["user"]["solved_last_90_days"], 0)
-
-    def test_users_list_endpoint_includes_solved_last_90_days(self):
-        user1 = self.create_user("user1", solved=150)
-        self.create_stat(user1, 10, 110)
-        self.create_user("user2", solved=40)
+        original_updated_at = user.updated_at
 
         with patch("django.utils.timezone.localdate", return_value=TODAY):
-            response = self.client.get("/api/v1/users/")
+            updated = update_cached_solved_stats()
+
+        self.assertEqual(updated, 1)
+        user.refresh_from_db()
+        self.assertEqual(user.solved_last_day, 8)
+        self.assertEqual(user.solved_last_7_days, 40)
+        self.assertEqual(user.solved_last_14_days, 80)
+        self.assertEqual(user.solved_last_30_days, 150)
+        self.assertEqual(user.solved_last_90_days, 250)
+        self.assertEqual(user.solved_last_365_days, 400)
+        self.assertEqual(user.updated_at, original_updated_at)
+
+        response = self.client.get(f"/api/v1/channels/{CHAT}/users/user1/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["user"]["solved_last_day"], 8)
+        self.assertEqual(response.data["user"]["solved_last_7_days"], 40)
+        self.assertEqual(response.data["user"]["solved_last_14_days"], 80)
+        self.assertEqual(response.data["user"]["solved_last_30_days"], 150)
+        self.assertEqual(response.data["user"]["solved_last_90_days"], 250)
+        self.assertEqual(response.data["user"]["solved_last_365_days"], 400)
+
+    def test_uses_constant_queries_and_skips_unchanged_users(self):
+        for idx in range(5):
+            user = self.create_user(f"user{idx}", solved=200 + idx * 10)
+            self.create_stat(user, 10, 150)
+            self.create_stat(user, 1, 195)
+
+        with patch("django.utils.timezone.localdate", return_value=TODAY):
+            with self.assertNumQueries(2):
+                updated = update_cached_solved_stats()
+            self.assertEqual(updated, 5)
+
+            # Second run with no changes performs 1 SELECT and 0 UPDATEs
+            with self.assertNumQueries(1):
+                updated_again = update_cached_solved_stats()
+            self.assertEqual(updated_again, 0)
+
+    def test_no_daily_stats_and_negative_delta_default_to_zero(self):
+        new_user = self.create_user("newuser", solved=50)
+        dipped_user = self.create_user("dipped", solved=95)
+        self.create_stat(dipped_user, 5, 100)
+
+        with patch("django.utils.timezone.localdate", return_value=TODAY):
+            update_users_cached_solved_stats()
+
+        new_user.refresh_from_db()
+        dipped_user.refresh_from_db()
+        self.assertEqual(new_user.solved_last_90_days, 0)
+        self.assertEqual(new_user.solved_last_365_days, 0)
+        self.assertEqual(dipped_user.solved_last_7_days, 0)
+        self.assertEqual(dipped_user.solved_last_90_days, 0)
+
+    def test_channel_refresh_updates_cached_solved_stats_for_channel_users(self):
+        user_in_channel = self.create_user("user1", solved=100, chat_ids=(CHAT,))
+        other_user = self.create_user("user2", solved=100, chat_ids=(OTHER_CHAT,))
+        self.create_stat(user_in_channel, 20, 60)
+        self.create_stat(other_user, 20, 60)
+
+        class UpdatedFakeData(FakeLeetcodeData):
+            solved = 125
+
+        with (
+            patch("django.utils.timezone.localdate", return_value=TODAY),
+            patch(
+                "leetcode.services.LeetcodeService.get_data_from_username",
+                side_effect=lambda username: UpdatedFakeData(username),
+            ),
+        ):
+            response = self.client.get(f"/api/v1/channels/{CHAT}/refresh/")
 
         self.assertEqual(response.status_code, 200)
-        by_username = {
-            item["username"]: item["solved_last_90_days"]
-            for item in response.data["results"]
-        }
-        self.assertEqual(by_username, {"user1": 40, "user2": 0})
+        user_in_channel.refresh_from_db()
+        other_user.refresh_from_db()
+        self.assertEqual(user_in_channel.solved, 125)
+        self.assertEqual(user_in_channel.solved_last_30_days, 65)
+        self.assertEqual(user_in_channel.solved_last_90_days, 65)
+        # Other channel's user was not part of this channel refresh
+        self.assertEqual(other_user.solved_last_90_days, 0)
+
+    def test_single_user_refresh_updates_cached_solved_stats(self):
+        user = self.create_user("user1", solved=100)
+        self.create_stat(user, 5, 80)
+
+        class UpdatedFakeData(FakeLeetcodeData):
+            solved = 115
+
+        with (
+            patch("django.utils.timezone.localdate", return_value=TODAY),
+            patch(
+                "leetcode.services.LeetcodeService.get_data_from_username",
+                side_effect=lambda username: UpdatedFakeData(username),
+            ),
+        ):
+            response = self.client.get("/api/v1/users/user1/refresh/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["user"]["solved_last_7_days"], 35)
+        self.assertEqual(response.data["user"]["solved_last_90_days"], 35)

@@ -9,7 +9,6 @@ from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
 from channel.models import Channel, ChannelUser
-from daily_stats.services import earliest_90d_solved_subquery
 from leetcode.services import refresh_user
 from meta.errors import (
     ErrorCode,
@@ -70,10 +69,6 @@ class UserViewSet(CustomModelViewSet):
                     expression=RowNumber(),
                     order_by=window_ordering,
                 )
-            )
-        else:
-            queryset = queryset.annotate(
-                earliest_90d_solved=earliest_90d_solved_subquery()
             )
 
         # Apply ordering (will be handled by OrderingFilter)

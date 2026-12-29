@@ -95,6 +95,7 @@ Configured in [`scheduler/scheduler.py`](scheduler/scheduler.py) when `SCHEDULER
 | Job ID | Schedule | Purpose |
 | --- | --- | --- |
 | `refresh_users_from_leetcode` | Every 30 minutes | Refresh stale LeetCode user stats |
+| `update_users_cached_solved_stats` | Every 30 minutes | Recompute cached rolling-window solved counts (1d–365d) on users |
 | `create_daily_statistics` | Daily at 09:00 | Snapshot daily solved counts for statistics charts |
 | `refresh_kontests` | Hourly *(if `SCHEDULER_IS_KONTESTS_ACTIVE=True`)* | Sync upcoming programming contests |
 | `notify_nearest_contests` | Daily at 08:00 *(if `SCHEDULER_IS_KONTESTS_ACTIVE=True`)* | Send upcoming contest notifications |

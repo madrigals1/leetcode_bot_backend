@@ -16,6 +16,12 @@ class User(BaseModel):
     data = models.JSONField(default=dict)
     solved = models.IntegerField(default=0)
     solved_cml = models.FloatField(default=0)
+    solved_last_day = models.IntegerField(default=0)
+    solved_last_7_days = models.IntegerField(default=0)
+    solved_last_14_days = models.IntegerField(default=0)
+    solved_last_30_days = models.IntegerField(default=0)
+    solved_last_90_days = models.IntegerField(default=0)
+    solved_last_365_days = models.IntegerField(default=0)
 
     def __str__(self):
         return f"User - {self.username}"  # type: ignore[attr-defined]

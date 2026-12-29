@@ -6,7 +6,10 @@ from django_apscheduler.jobstores import DjangoJobStore
 
 from config import constants
 from contest.jobs import notify_nearest_contests
-from daily_stats.jobs import create_daily_statistics
+from daily_stats.jobs import (
+    create_daily_statistics,
+    update_users_cached_solved_stats,
+)
 from leetcode.jobs import refresh_kontests, refresh_users_from_leetcode
 
 logger = logging.getLogger(__name__)
@@ -43,6 +46,14 @@ def start_jobs():
         "replace_existing": True,
     }
 
+    update_users_cached_solved_stats_kwargs = {
+        "func": update_users_cached_solved_stats,
+        "trigger": "cron",
+        **_30_minute_timer,
+        "id": "update_users_cached_solved_stats",
+        "replace_existing": True,
+    }
+
     create_daily_statistics_kwargs = {
         "func": create_daily_statistics,
         "trigger": "cron",
@@ -69,6 +80,7 @@ def start_jobs():
 
     if constants.SCHEDULER_RUN_IMMEDIATE:
         refresh_users_from_leetcode_kwargs["next_run_time"] = timezone.now()
+        update_users_cached_solved_stats_kwargs["next_run_time"] = timezone.now()
         if constants.SCHEDULER_IS_KONTESTS_ACTIVE:
             refresh_kontests_kwargs["next_run_time"] = timezone.now()
             notify_nearest_contests_kwargs["next_run_time"] = timezone.now()
@@ -80,6 +92,7 @@ def start_jobs():
 
     # Add tasks to Scheduler
     scheduler.add_job(**refresh_users_from_leetcode_kwargs)
+    scheduler.add_job(**update_users_cached_solved_stats_kwargs)
     scheduler.add_job(**create_daily_statistics_kwargs)
     if constants.SCHEDULER_IS_KONTESTS_ACTIVE:
         scheduler.add_job(**refresh_kontests_kwargs)

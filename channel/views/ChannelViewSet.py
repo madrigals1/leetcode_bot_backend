@@ -10,6 +10,7 @@ from channel.serializers import (
     ChannelSerializer,
 )
 from channel.serializers.ChannelReadOnlySerializer import ChannelReadOnlySerializer
+from daily_stats.services import update_cached_solved_stats
 from leetcode.graphql.exceptions import LeetcodeUserDoesNotExist
 from leetcode.services import refresh_user
 from meta.errors import ErrorCode, ErrorResponse
@@ -70,11 +71,16 @@ class ChannelViewSet(CustomModelViewSet):
             chat_id=chat_id
         )
 
-        for index, channel_user in enumerate(channel.channel_users.all()):
+        channel_users = list(channel.channel_users.all())
+        for index, channel_user in enumerate(channel_users):
             try:
-                refresh_user(channel_user.user, index)
+                refresh_user(channel_user.user, index, update_cached_stats=False)
             except LeetcodeUserDoesNotExist:
                 continue
+
+        update_cached_solved_stats(
+            user_ids=[channel_user.user_id for channel_user in channel_users]
+        )
 
         return Response(
             data={"detail": "Channel is refreshed"}, status=status.HTTP_200_OK
