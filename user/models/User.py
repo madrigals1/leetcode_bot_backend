@@ -22,9 +22,7 @@ class User(BaseModel):
     solved_last_30_days = models.IntegerField(default=0)
     solved_last_90_days = models.IntegerField(default=0)
     solved_last_365_days = models.IntegerField(default=0)
-    current_streak = models.IntegerField(default=0)
-    longest_streak = models.IntegerField(default=0)
-    active_days_last_30 = models.IntegerField(default=0)
+    active_days_last_90 = models.IntegerField(default=0)
 
     def __str__(self):
         return f"User - {self.username}"  # type: ignore[attr-defined]

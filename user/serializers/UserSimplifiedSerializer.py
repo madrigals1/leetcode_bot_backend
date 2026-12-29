@@ -17,8 +17,6 @@ class UserSimplifiedSerializer(serializers.ModelSerializer):
             "solved_last_30_days",
             "solved_last_90_days",
             "solved_last_365_days",
-            "current_streak",
-            "longest_streak",
-            "active_days_last_30",
+            "active_days_last_90",
         ]
         read_only_fields = fields

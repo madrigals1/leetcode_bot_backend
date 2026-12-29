@@ -5,7 +5,7 @@ from daily_stats.services import (
     update_cached_solved_stats,
 )
 from leetcode.graphql.service import LeetcodeService
-from leetcode.utils import calculate_streak_stats
+from leetcode.utils import calculate_active_days
 
 logger = logging.getLogger(__name__)
 
@@ -18,16 +18,11 @@ def refresh_user(
 ):
     leetcode_data = LeetcodeService.get_data_from_username(user.username)
     calendar = getattr(leetcode_data, "submissionCalendar", "") or ""
-    current_streak, longest_streak, active_days_last_30 = calculate_streak_stats(
-        calendar
-    )
 
     user.data = leetcode_data.toJSON()
     user.solved = leetcode_data.solved
     user.solved_cml = leetcode_data.computed.problemsSolved.cumulative
-    user.current_streak = current_streak
-    user.longest_streak = longest_streak
-    user.active_days_last_30 = active_days_last_30
+    user.active_days_last_90 = calculate_active_days(calendar, days=90)
 
     if should_save:
         user.save(
@@ -35,9 +30,7 @@ def refresh_user(
                 "data",
                 "solved",
                 "solved_cml",
-                "current_streak",
-                "longest_streak",
-                "active_days_last_30",
+                "active_days_last_90",
                 "updated_at",
             ]
         )

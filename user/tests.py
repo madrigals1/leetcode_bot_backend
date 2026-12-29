@@ -8,7 +8,7 @@ from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APIClient
 
 from channel.models import Channel, ChannelUser
-from leetcode.utils import calculate_streak_stats
+from leetcode.utils import calculate_active_days
 from meta.throttling import AuthRateThrottle
 from user.models import User
 
@@ -68,64 +68,43 @@ def _calendar_for_days(today: date, days_ago_list) -> str:
     return json.dumps(payload)
 
 
-class CalculateStreakStatsTests(SimpleTestCase):
+class CalculateActiveDaysTests(SimpleTestCase):
     TODAY = date(2026, 12, 29)
 
     def test_handles_empty_and_invalid_calendars(self):
-        self.assertEqual(calculate_streak_stats("", self.TODAY), (0, 0, 0))
-        self.assertEqual(calculate_streak_stats(None, self.TODAY), (0, 0, 0))
-        self.assertEqual(calculate_streak_stats("not-json", self.TODAY), (0, 0, 0))
-        self.assertEqual(calculate_streak_stats("[]", self.TODAY), (0, 0, 0))
-        self.assertEqual(calculate_streak_stats("{}", self.TODAY), (0, 0, 0))
+        self.assertEqual(calculate_active_days("", today=self.TODAY), 0)
+        self.assertEqual(calculate_active_days(None, today=self.TODAY), 0)
+        self.assertEqual(calculate_active_days("not-json", today=self.TODAY), 0)
+        self.assertEqual(calculate_active_days("[]", today=self.TODAY), 0)
+        self.assertEqual(calculate_active_days("{}", today=self.TODAY), 0)
 
-    def test_counts_active_streak_including_today(self):
-        cal = _calendar_for_days(self.TODAY, [0, 1, 2, 3, 10, 11, 12, 13, 14, 15, 40])
-        current, longest, active_30 = calculate_streak_stats(cal, self.TODAY)
-        self.assertEqual(current, 4)
-        self.assertEqual(longest, 6)
-        self.assertEqual(active_30, 10)
-
-    def test_keeps_streak_alive_when_last_submission_was_yesterday(self):
-        cal = _calendar_for_days(self.TODAY, [1, 2, 3])
-        current, longest, active_30 = calculate_streak_stats(cal, self.TODAY)
-        self.assertEqual(current, 3)
-        self.assertEqual(longest, 3)
-        self.assertEqual(active_30, 3)
-
-    def test_resets_current_streak_when_gap_is_two_or_more_days(self):
-        cal = _calendar_for_days(self.TODAY, [2, 3, 4, 5])
-        current, longest, active_30 = calculate_streak_stats(cal, self.TODAY)
-        self.assertEqual(current, 0)
-        self.assertEqual(longest, 4)
-        self.assertEqual(active_30, 4)
+    def test_counts_only_days_within_last_90_days(self):
+        cal = _calendar_for_days(self.TODAY, [0, 1, 30, 89, 90, 120])
+        self.assertEqual(calculate_active_days(cal, days=90, today=self.TODAY), 4)
 
 
-class StreakEndpointTests(TestCase):
+class ActiveDaysEndpointTests(TestCase):
     TODAY = date(2026, 12, 29)
 
-    def test_refresh_populates_streaks_and_simplified_orders_by_streak(self):
+    def test_refresh_populates_active_days_last_90(self):
         client = APIClient()
         client.force_authenticate(get_user_model().objects.create(username="bot"))
         channel = Channel.objects.create(chat_id="-100777")
 
-        calendars = {
-            "alice": _calendar_for_days(self.TODAY, [0, 1, 2, 3, 4]),
-            "bob": _calendar_for_days(self.TODAY, [0, 1, 10, 11, 12, 13, 14, 15]),
-        }
+        cal = _calendar_for_days(self.TODAY, [0, 5, 45, 89, 95])
 
-        def fake_fetch(username):
+        def fake_fetch(_username):
             solved = type("Solved", (), {"cumulative": 10.0})
-            obj = type(
+            return type(
                 "FakeData",
                 (),
                 {
                     "solved": 50,
                     "computed": type("Computed", (), {"problemsSolved": solved})(),
-                    "submissionCalendar": calendars[username],
+                    "submissionCalendar": cal,
                     "toJSON": lambda self: {"profile": {"userAvatar": ""}},
                 },
             )()
-            return obj
 
         with (
             patch(
@@ -139,21 +118,9 @@ class StreakEndpointTests(TestCase):
             )
             mock_dt.fromtimestamp.side_effect = datetime.fromtimestamp
 
-            bob = User.objects.create(username="bob")
             alice = User.objects.create(username="alice")
-            ChannelUser.objects.create(channel=channel, user=bob)
             ChannelUser.objects.create(channel=channel, user=alice)
 
-        response = client.get(
-            "/api/v1/channels/-100777/users/simplified/"
-            "?ordering=-user__current_streak,-user__longest_streak,-user__solved"
-        )
+        response = client.get("/api/v1/channels/-100777/users/alice/")
         self.assertEqual(response.status_code, 200)
-        results = response.data["results"]
-        self.assertEqual([r["user"]["username"] for r in results], ["alice", "bob"])
-        self.assertEqual(results[0]["user"]["current_streak"], 5)
-        self.assertEqual(results[0]["user"]["longest_streak"], 5)
-        self.assertEqual(results[0]["user"]["active_days_last_30"], 5)
-        self.assertEqual(results[1]["user"]["current_streak"], 2)
-        self.assertEqual(results[1]["user"]["longest_streak"], 6)
-        self.assertEqual(results[1]["user"]["active_days_last_30"], 8)
+        self.assertEqual(response.data["user"]["active_days_last_90"], 4)
