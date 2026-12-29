@@ -120,3 +120,6 @@ STATIC_URL = os.getenv("STATIC_URL", "/static/")
 # Throttling
 AUTH_THROTTLE_RATE = os.getenv("AUTH_THROTTLE_RATE", "10/minute")
 NUM_PROXIES = int(os.getenv("NUM_PROXIES", "1"))
+
+# Outbound HTTP
+HTTP_REQUEST_TIMEOUT = float(os.getenv("HTTP_REQUEST_TIMEOUT", "15"))

@@ -68,7 +68,10 @@ def refresh_kontests():
         time_format = time_format_2 if " " in datetime_str else time_format_1
         return make_aware(datetime.strptime(datetime_str, time_format))
 
-    response = requests.get(url=f"{constants.KONTESTS_URL}/all")
+    response = requests.get(
+        url=f"{constants.KONTESTS_URL}/all",
+        timeout=constants.HTTP_REQUEST_TIMEOUT,
+    )
     response.raise_for_status()
 
     for contest_data in response.json():

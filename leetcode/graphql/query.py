@@ -2,6 +2,7 @@ import json
 
 import requests
 
+from config import constants
 from leetcode.graphql.contexts import Context
 from leetcode.graphql.error_handler import handle_errors
 from leetcode.graphql.exceptions import LeetcodeUnknownException
@@ -17,6 +18,7 @@ def query(context: Context):
             url=context.link,
             data=json.dumps(context.query),
             headers=context.headers,
+            timeout=constants.HTTP_REQUEST_TIMEOUT,
         )
 
         response.raise_for_status()
