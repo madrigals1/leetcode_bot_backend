@@ -43,6 +43,12 @@ class ChannelUserViewSet(CustomModelViewSet):
     ordering_fields = [
         "user__solved",
         "user__solved_cml",
+        "user__solved_last_day",
+        "user__solved_last_7_days",
+        "user__solved_last_14_days",
+        "user__solved_last_30_days",
+        "user__solved_last_90_days",
+        "user__solved_last_365_days",
         "user__username",
         "created_at",
     ]

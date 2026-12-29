@@ -329,3 +329,28 @@ class CachedSolvedStatsTest(DailyStatsTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["user"]["solved_last_7_days"], 35)
         self.assertEqual(response.data["user"]["solved_last_90_days"], 35)
+
+    def test_channel_simplified_endpoint_exposes_and_sorts_by_period_fields(self):
+        user1 = self.create_user("alice", solved=500, chat_ids=(CHAT,))
+        user2 = self.create_user("bob", solved=200, chat_ids=(CHAT,))
+        other = self.create_user("carol", solved=900, chat_ids=(OTHER_CHAT,))
+
+        self.create_stat(user1, 20, 480)  # +20 in last 30d
+        self.create_stat(user2, 20, 120)  # +80 in last 30d
+        self.create_stat(other, 20, 100)  # +800 in last 30d (different channel)
+
+        with patch("django.utils.timezone.localdate", return_value=TODAY):
+            update_cached_solved_stats()
+
+        response = self.client.get(
+            f"/api/v1/channels/{CHAT}/users/simplified/"
+            "?ordering=-user__solved_last_30_days,-user__solved"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        results = response.data["results"]
+        self.assertEqual([r["user"]["username"] for r in results], ["bob", "alice"])
+        self.assertEqual(results[0]["user"]["solved_last_30_days"], 80)
+        self.assertEqual(results[1]["user"]["solved_last_30_days"], 20)
+        self.assertIn("solved_last_day", results[0]["user"])
+        self.assertIn("solved_last_365_days", results[0]["user"])
