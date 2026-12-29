@@ -209,3 +209,52 @@ class StatisticsEndpointTest(DailyStatsTestCase):
         self.assertEqual(users[2]["placement"], 3)
         self.assertEqual(users[2]["points"], [])
         self.assertEqual(users[2]["solved_in_period"], 0)
+
+
+class UserSolvedLast90DaysTest(DailyStatsTestCase):
+    def get_channel_user(self, username):
+        with patch("django.utils.timezone.localdate", return_value=TODAY):
+            return self.client.get(f"/api/v1/channels/{CHAT}/users/{username}/")
+
+    def test_returns_solved_delta_in_last_90_days(self):
+        user = self.create_user("user1", solved=305)
+        self.create_stat(user, 95, 10)  # outside 90-day window
+        self.create_stat(user, 89, 100)  # earliest inside 90-day window
+        self.create_stat(user, 0, 300)
+
+        response = self.get_channel_user("user1")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["user"]["solved_last_90_days"], 205)
+
+    def test_returns_zero_when_user_has_no_daily_stats(self):
+        self.create_user("newuser", solved=50)
+
+        response = self.get_channel_user("newuser")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["user"]["solved_last_90_days"], 0)
+
+    def test_clamps_negative_delta_to_zero(self):
+        user = self.create_user("user1", solved=95)
+        self.create_stat(user, 5, 100)
+
+        response = self.get_channel_user("user1")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["user"]["solved_last_90_days"], 0)
+
+    def test_users_list_endpoint_includes_solved_last_90_days(self):
+        user1 = self.create_user("user1", solved=150)
+        self.create_stat(user1, 10, 110)
+        self.create_user("user2", solved=40)
+
+        with patch("django.utils.timezone.localdate", return_value=TODAY):
+            response = self.client.get("/api/v1/users/")
+
+        self.assertEqual(response.status_code, 200)
+        by_username = {
+            item["username"]: item["solved_last_90_days"]
+            for item in response.data["results"]
+        }
+        self.assertEqual(by_username, {"user1": 40, "user2": 0})
