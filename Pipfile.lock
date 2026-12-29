@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "bfdaaeb78127921d2d26219a0e8e7330474ae0a9ca4c9d9ffff0e67a8fcb7384"
+            "sha256": "3e6aa5e683c28d0b528da5723ae636398e822ecfa5d2c3a04b9de66e68e9a8e6"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -217,15 +217,6 @@
             ],
             "markers": "python_version >= '3.9'",
             "version": "==3.18"
-        },
-        "jsonpickle": {
-            "hashes": [
-                "sha256:7ffe34426bc797684dbf1dc84185558bd864cd25b1ff5fb01b7405e392d0a937",
-                "sha256:8afed18aa189fd81e2e833b426bb4af485594921f0b1d36c2001fc5637a2f210"
-            ],
-            "index": "pypi",
-            "markers": "python_version >= '3.8'",
-            "version": "==4.1.2"
         },
         "markdown": {
             "hashes": [

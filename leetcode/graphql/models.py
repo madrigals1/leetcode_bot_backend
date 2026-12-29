@@ -1,18 +1,21 @@
-import json
 from typing import Any, Dict, List, Optional, Union
-
-import jsonpickle
 
 D = Dict[str, Any]
 
 
+def _to_plain(value: Any) -> Any:
+    if isinstance(value, Picklable):
+        return {k: _to_plain(v) for k, v in value.__dict__.items()}
+    if isinstance(value, list):
+        return [_to_plain(item) for item in value]
+    if isinstance(value, dict):
+        return {k: _to_plain(v) for k, v in value.items()}
+    return value
+
+
 class Picklable:
     def toJSON(self) -> D:
-        return json.loads(jsonpickle.encode(self))
-
-    @staticmethod
-    def fromJSON(json_str):
-        return jsonpickle.decode(json_str)
+        return _to_plain(self)
 
     def get_or_convert(self, value: Union[Any, D], expectedType: Any):
         if type(value) == dict:
