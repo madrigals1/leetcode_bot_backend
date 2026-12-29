@@ -33,7 +33,7 @@ if constants.SENTRY_DSN:
         traces_sample_rate=0.25,
         profiles_sample_rate=0.25,
         environment="production" if not DEBUG else "development",
-        send_default_pii=True,
+        send_default_pii=constants.SENTRY_SEND_DEFAULT_PII,
     )
 
 # CORS

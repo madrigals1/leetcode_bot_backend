@@ -113,6 +113,7 @@ ENABLE_BROWSABLE_API_LOGIN = str_to_bool(
 
 # Sentry
 SENTRY_DSN = os.getenv("SENTRY_DSN", "")
+SENTRY_SEND_DEFAULT_PII = str_to_bool(os.getenv("SENTRY_SEND_DEFAULT_PII", "False"))
 
 # Static
 STATIC_URL = os.getenv("STATIC_URL", "/static/")
