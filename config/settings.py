@@ -12,6 +12,16 @@ CSRF_TRUSTED_ORIGINS = constants.CSRF_TRUSTED_ORIGINS
 ALLOWED_HOSTS = constants.ALLOWED_HOSTS
 APPEND_SLASH = True
 
+# Production HTTPS & security headers (leave SSL redirect to the reverse proxy
+# so internal Docker-network HTTP calls and health checks keep working)
+SECURE_CONTENT_TYPE_NOSNIFF = True
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+
 # Sentry
 if constants.SENTRY_DSN:
     import sentry_sdk
