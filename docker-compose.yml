@@ -6,12 +6,12 @@ services:
     restart: unless-stopped
     image: leetcode_bot_backend
     container_name: leetcode_bot_backend
-    volumes:
-      - ".:/app"
+    env_file:
+      - .env
     ports:
       - "${PORT}:8000"
-    environment:
-      DEBUG: ${DEBUG}
+    security_opt:
+      - no-new-privileges:true
     networks:
       - https
       - database
