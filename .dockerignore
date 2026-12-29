@@ -17,5 +17,7 @@
 # Configuration files
 pyproject.toml
 
-# Example files
+# Environment & example files
+.env
+.env.*
 .env.example

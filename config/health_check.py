@@ -1,3 +1,4 @@
+import logging
 import time
 
 from django.db import connection
@@ -9,6 +10,8 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet
+
+logger = logging.getLogger(__name__)
 
 # Track when the application started for uptime calculation
 _START_TIME = time.monotonic()
@@ -33,8 +36,9 @@ def health_check(request):
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
             db_status = "healthy"
-    except Exception as e:
-        db_status = f"unhealthy: {str(e)}"
+    except Exception:
+        logger.exception("Health check database connectivity failed")
+        db_status = "unhealthy"
 
     # Determine overall health status
     is_healthy = db_status == "healthy"
@@ -78,8 +82,9 @@ class HealthCheckViewSet(ViewSet):
             with connection.cursor() as cursor:
                 cursor.execute("SELECT 1")
                 db_status = "healthy"
-        except Exception as e:
-            db_status = f"unhealthy: {str(e)}"
+        except Exception:
+            logger.exception("Authenticated health check database connectivity failed")
+            db_status = "unhealthy"
 
         # Get user information
         user = request.user
