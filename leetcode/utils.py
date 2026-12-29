@@ -1,4 +1,6 @@
-from typing import List
+import json
+from datetime import date, datetime, timedelta, timezone
+from typing import List, Optional, Tuple
 
 from config import constants
 from leetcode.graphql.models import (
@@ -63,3 +65,63 @@ def getProblemsSolved(
         all=problem_count_by_difficulty["All"],
         cumulative=cumulative_solved_count,
     )
+
+
+def calculate_streak_stats(
+    submission_calendar: Optional[str],
+    today: Optional[date] = None,
+) -> Tuple[int, int, int]:
+    """Compute (current_streak, longest_streak, active_days_last_30) from LeetCode's
+    submissionCalendar JSON string (UTC midnight Unix timestamp -> submission count).
+    """
+    if not submission_calendar:
+        return (0, 0, 0)
+
+    try:
+        raw = json.loads(submission_calendar)
+    except (TypeError, ValueError):
+        return (0, 0, 0)
+
+    if not isinstance(raw, dict):
+        return (0, 0, 0)
+
+    active_dates = set()
+    for ts_str, count in raw.items():
+        try:
+            if int(count) > 0:
+                day = datetime.fromtimestamp(int(ts_str), tz=timezone.utc).date()
+                active_dates.add(day)
+        except (TypeError, ValueError, OSError):
+            continue
+
+    if not active_dates:
+        return (0, 0, 0)
+
+    ref_today = today or datetime.now(timezone.utc).date()
+
+    # Current streak stays alive if the user submitted today OR yesterday
+    cursor = ref_today
+    if cursor not in active_dates:
+        cursor = ref_today - timedelta(days=1)
+
+    current_streak = 0
+    while cursor in active_dates:
+        current_streak += 1
+        cursor -= timedelta(days=1)
+
+    # Longest consecutive run in the calendar
+    sorted_dates = sorted(active_dates)
+    longest_streak = 1
+    run = 1
+    for i in range(1, len(sorted_dates)):
+        if sorted_dates[i] == sorted_dates[i - 1] + timedelta(days=1):
+            run += 1
+            if run > longest_streak:
+                longest_streak = run
+        else:
+            run = 1
+
+    cutoff_30 = ref_today - timedelta(days=29)
+    active_days_last_30 = sum(1 for d in active_dates if cutoff_30 <= d <= ref_today)
+
+    return (current_streak, longest_streak, active_days_last_30)

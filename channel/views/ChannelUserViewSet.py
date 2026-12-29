@@ -49,6 +49,9 @@ class ChannelUserViewSet(CustomModelViewSet):
         "user__solved_last_30_days",
         "user__solved_last_90_days",
         "user__solved_last_365_days",
+        "user__current_streak",
+        "user__longest_streak",
+        "user__active_days_last_30",
         "user__username",
         "created_at",
     ]

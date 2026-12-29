@@ -58,6 +58,7 @@ class LeetcodeService:
             contestData=contest_data,
             submitStats=user_data.matchedUser.submitStats,
             languageStats=user_data.matchedUser.languageProblemCount,
+            submissionCalendar=matched_user.submissionCalendar,
             computed=UserComputedData(
                 submissions=converted_submission_data,
                 problemsSolved=problems_solved,

@@ -282,6 +282,7 @@ class User(Picklable):
     submitStats: UserSubmitStatsNode
     computed: UserComputedData
     languageStats: List[LanguageProblemCount]
+    submissionCalendar: str
 
     def __init__(
         self,
@@ -297,6 +298,7 @@ class User(Picklable):
         submitStats: Union[UserSubmitStatsNode, D],
         computed: Union[UserComputedData, D],
         languageStats: List[Union[LanguageProblemCount, D]],
+        submissionCalendar: str = "",
         *args,
         **kwargs,
     ) -> None:
@@ -315,6 +317,7 @@ class User(Picklable):
             self.get_or_convert(languageStat, LanguageProblemCount)
             for languageStat in languageStats or []
         ]
+        self.submissionCalendar = submissionCalendar or ""
 
     @staticmethod
     def NotFound():
