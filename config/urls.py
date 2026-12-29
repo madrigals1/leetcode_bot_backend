@@ -2,11 +2,6 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-    TokenVerifyView,
-)
 
 from config import constants
 from config.health_check import health_check
@@ -21,6 +16,11 @@ from config.router import (
     user_channels_router,
 )
 from scheduler import scheduler
+from user.views import (
+    ThrottledTokenObtainPairView,
+    ThrottledTokenRefreshView,
+    ThrottledTokenVerifyView,
+)
 from utils.misc import only_truthy
 
 urlpatterns = only_truthy(
@@ -35,9 +35,21 @@ urlpatterns = only_truthy(
         path("api/auth/", include("rest_framework.urls")),
         path("api/health/", health_check, name="api_health_check"),
         # JWT Authentication
-        path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
-        path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-        path("api/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
+        path(
+            "api/token/",
+            ThrottledTokenObtainPairView.as_view(),
+            name="token_obtain_pair",
+        ),
+        path(
+            "api/token/refresh/",
+            ThrottledTokenRefreshView.as_view(),
+            name="token_refresh",
+        ),
+        path(
+            "api/token/verify/",
+            ThrottledTokenVerifyView.as_view(),
+            name="token_verify",
+        ),
         # API endpoints
         path("api/v1/", include(default_router.urls)),
         path("api/v1/", include(channel_users_router.urls)),

@@ -116,3 +116,7 @@ SENTRY_DSN = os.getenv("SENTRY_DSN", "")
 
 # Static
 STATIC_URL = os.getenv("STATIC_URL", "/static/")
+
+# Throttling
+AUTH_THROTTLE_RATE = os.getenv("AUTH_THROTTLE_RATE", "10/minute")
+NUM_PROXIES = int(os.getenv("NUM_PROXIES", "1"))

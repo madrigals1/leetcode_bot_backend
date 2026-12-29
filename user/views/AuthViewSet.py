@@ -9,6 +9,7 @@ from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from meta.errors import ErrorCode, ErrorResponse
+from meta.throttling import AuthRateThrottle
 from user.serializers.AuthSerializer import UserLoginSerializer
 from user.serializers.UserSerializer import UserSerializer
 
@@ -26,7 +27,11 @@ class AuthViewSet(GenericViewSet):
         return UserSerializer
 
     @action(
-        detail=False, methods=["post"], permission_classes=[AllowAny], url_path="login"
+        detail=False,
+        methods=["post"],
+        permission_classes=[AllowAny],
+        throttle_classes=[AuthRateThrottle],
+        url_path="login",
     )
     def login(self, request):
         """Login user with username and password"""
